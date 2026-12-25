@@ -723,10 +723,10 @@
       const apiKey = getSavedGeminiKey();
       if (!apiKey) throw new Error('NO_KEY');
 
-      // Ưu tiên flash-lite trước để phản hồi nhanh và ít chạm giới hạn 429 hơn
+      // Ưu tiên gemini-3.5-flash-lite theo khuyến nghị mới nhất của Google
       const MODELS = [
-        'gemini-2.0-flash-lite',
-        'gemini-2.0-flash'
+        'gemini-3.5-flash-lite',
+        'gemini-flash-latest'
       ];
 
       const payload = {
