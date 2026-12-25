@@ -202,6 +202,18 @@
         <button id="clearGeminiKeyBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">Xóa key</button>
         <button id="saveGeminiKeyBtn" class="px-5 py-2 rounded-full text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white transition">Lưu cài đặt</button>
       </div>
+      <!-- Sao lưu & Khôi phục dữ liệu cục bộ để không mất bình luận khi cập nhật file -->
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">💾 Sao lưu bình luận & tủ sách</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Xuất toàn bộ bình luận, bài đăng, sách và nhân vật ra file <code>.json</code> để không bị mất khi đổi tên file hoặc cập nhật code mới.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="exportDataBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">⬇️ Xuất dữ liệu</button>
+          <label class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 hover:bg-amber-200 cursor-pointer transition">
+            ⬆️ Nhập dữ liệu
+            <input id="importDataInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -711,11 +723,10 @@
       const apiKey = getSavedGeminiKey();
       if (!apiKey) throw new Error('NO_KEY');
 
+      // Ưu tiên flash-lite trước để phản hồi nhanh và ít chạm giới hạn 429 hơn
       const MODELS = [
-        'gemini-2.0-flash',
         'gemini-2.0-flash-lite',
-        'gemini-1.5-flash',
-        'gemini-flash-latest'
+        'gemini-2.0-flash'
       ];
 
       const payload = {
@@ -732,26 +743,26 @@
       let data = null;
       let lastStatus = null;
 
-      for (let attempt = 0; attempt < 2 && !data; attempt++) {
-        for (const model of MODELS) {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
+      // Chỉ thử tối đa 1 lượt mỗi model (tránh bắn dồn nhiều request gây HTTP_429)
+      for (const model of MODELS) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
 
-          if (res.ok) {
-            data = await res.json();
-            break;
-          }
-
-          lastStatus = res.status;
-          if (![503, 429, 404].includes(res.status)) break;
-          await new Promise(r => setTimeout(r, 800));
+        if (res.ok) {
+          data = await res.json();
+          break;
         }
-        if (!data && attempt === 0) {
-          await new Promise(r => setTimeout(r, 1500));
+
+        lastStatus = res.status;
+        // Chỉ chuyển sang model dự phòng khi quá tải (503) hoặc không hỗ trợ (404)
+        // Nếu dính 429 (chạm hạn mức) thì nghỉ 1 nhịp rồi thử model nhẹ còn lại đúng 1 lần
+        if (![503, 429, 404].includes(res.status)) break;
+        if (res.status === 429) {
+          await new Promise(r => setTimeout(r, 1200));
         }
       }
 
@@ -1744,6 +1755,64 @@ ${charDesc}`;
         document.getElementById('geminiKeyInput').value = '';
         updateAiStatusUI();
         showToast('Đã xóa API key');
+      });
+
+      // Xuất toàn bộ dữ liệu (trừ API key) ra file JSON
+      document.getElementById('exportDataBtn').addEventListener('click', () => {
+        const backup = {
+          likes: state.likes,
+          saved: state.saved,
+          comments: state.comments,
+          customBooks: state.customBooks,
+          extraChars: state.extraChars,
+          deletedChars: state.deletedChars,
+          bookDocs: state.bookDocs,
+          userPosts: state.userPosts,
+          aiPosts: state.aiPosts,
+          quizAnswers: state.quizAnswers,
+          exportedAt: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `halinvasach-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('⬇️ Đã xuất file sao lưu dữ liệu!');
+      });
+
+      // Nhập lại dữ liệu từ file JSON đã sao lưu
+      document.getElementById('importDataInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const map = [
+            ['likes', STORAGE_KEYS.likes],
+            ['saved', STORAGE_KEYS.saved],
+            ['comments', STORAGE_KEYS.comments],
+            ['customBooks', STORAGE_KEYS.customBooks],
+            ['extraChars', STORAGE_KEYS.extraChars],
+            ['deletedChars', STORAGE_KEYS.deletedChars],
+            ['bookDocs', STORAGE_KEYS.bookDocs],
+            ['userPosts', STORAGE_KEYS.userPosts],
+            ['aiPosts', STORAGE_KEYS.aiPosts],
+            ['quizAnswers', STORAGE_KEYS.quizAnswers]
+          ];
+          map.forEach(([prop, key]) => {
+            if (parsed[prop] !== undefined) {
+              state[prop] = parsed[prop];
+              saveJSON(key, parsed[prop]);
+            }
+          });
+          buildPosts();
+          renderCurrentView();
+          showToast('✅ Đã khôi phục bình luận & dữ liệu thành công!');
+        } catch {
+          showToast('⚠️ File sao lưu không hợp lệ!');
+        } finally {
+          e.target.value = '';
+        }
       });
 
       // Modal Thêm sách mới
