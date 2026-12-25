@@ -782,6 +782,8 @@
 
       // Bỏ dấu phẩy thừa trước } hoặc ] (lỗi hay gặp khi trả về nhiều nhân vật)
       cleaned = cleaned.replace(/,\s*([}\]])/g, '$1');
+      // Tự chèn dấu phẩy bị thiếu giữa hai object liền nhau trong mảng
+      cleaned = cleaned.replace(/\}\s*\{/g, '},{');
 
       return JSON.parse(cleaned);
     }
@@ -983,29 +985,48 @@ Trả về JSON: {"mood":"trạng thái ngắn","body":"nội dung bài đăng"}
       const lowerText = (userText || '').toLowerCase();
       const isTagAll = /(^|\s)@all\b/i.test(userText || '');
 
+      // Helper trộn ngẫu nhiên mảng
+      const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
       // Ưu tiên nhân vật được @tag
       const tagged = allChars.filter(c => lowerText.includes('@' + c.name.toLowerCase()));
+      const sameBookChars = (book && book.characters?.length)
+        ? book.characters.filter(c => !tagged.some(t => t.id === c.id))
+        : [];
+      const otherBookChars = allChars.filter(c =>
+        (!book || c.bookId !== book.id) && !tagged.some(t => t.id === c.id)
+      );
+
       let pool = [];
       let replyCount = '1-2';
       let maxChars = 6;
-      let maxTokens = 240;
+      let maxTokens = 320;
 
       if (isTagAll) {
-        const source = book && book.characters?.length ? book.characters : [...allChars].sort(() => Math.random() - 0.5);
-        pool = source.slice(0, 6);
+        // Khi tag @all: trộn nhân vật của sách hiện tại + nhân vật từ các sách khác
+        pool = [
+          ...tagged,
+          ...shuffle(sameBookChars).slice(0, 3),
+          ...shuffle(otherBookChars).slice(0, 4)
+        ];
         replyCount = `3-${Math.min(5, Math.max(3, pool.length))}`;
-        maxChars = 6;
-        maxTokens = 420;
+        maxChars = 7;
+        maxTokens = 480;
       } else if (isNewUserPost && !tagged.length) {
-        const source = book && book.characters?.length ? book.characters : [...allChars].sort(() => Math.random() - 0.5);
-        pool = source.slice(0, 5);
+        // Khi đăng bài mới: ưu tiên 2 nhân vật cùng sách (nếu có) + thêm nhân vật sách khác giao lưu
+        pool = [
+          ...shuffle(sameBookChars).slice(0, 2),
+          ...shuffle(otherBookChars).slice(0, 4)
+        ];
         replyCount = `2-${Math.min(4, Math.max(2, pool.length))}`;
-        maxChars = 5;
-        maxTokens = 360;
+        maxChars = 6;
+        maxTokens = 400;
       } else {
-        pool = book && book.characters?.length
-          ? [...tagged, ...book.characters.filter(c => !tagged.some(t => t.id === c.id))]
-          : [...tagged, ...allChars];
+        // Bình luận thường: ưu tiên người được @tag, rồi xen kẽ cả nhân vật cùng sách lẫn sách khác
+        pool = [
+          ...tagged,
+          ...shuffle(sameBookChars).slice(0, 2),
+          ...shuffle(otherBookChars).slice(0, 3)
+        ];
       }
 
       const charDesc = pool.slice(0, maxChars).map(c => `- ${c.name} (${c.emoji}): ${c.role}`).join('\n');
