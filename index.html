@@ -601,6 +601,7 @@
       comments: 'halinvasach_comments',
       customBooks: 'halinvasach_custom_books',
       extraChars: 'halinvasach_extra_chars',
+      deletedChars: 'halinvasach_deleted_chars',
       bookDocs: 'halinvasach_book_docs',
       userPosts: 'halinvasach_user_posts',
       aiPosts: 'halinvasach_ai_posts',
@@ -630,6 +631,7 @@
       comments: loadJSON(STORAGE_KEYS.comments, {}),
       customBooks: loadJSON(STORAGE_KEYS.customBooks, []),
       extraChars: loadJSON(STORAGE_KEYS.extraChars, {}),
+      deletedChars: loadJSON(STORAGE_KEYS.deletedChars, {}),
       bookDocs: loadJSON(STORAGE_KEYS.bookDocs, {}),
       userPosts: loadJSON(STORAGE_KEYS.userPosts, []),
       aiPosts: loadJSON(STORAGE_KEYS.aiPosts, []),
@@ -640,10 +642,14 @@
     };
 
     function getAllBooks() {
-      return [...DEFAULT_BOOKS, ...state.customBooks].map(b => ({
-        ...b,
-        characters: [...(b.characters || []), ...(state.extraChars[b.id] || [])]
-      }));
+      return [...DEFAULT_BOOKS, ...state.customBooks].map(b => {
+        const deletedIds = state.deletedChars[b.id] || [];
+        return {
+          ...b,
+          characters: [...(b.characters || []), ...(state.extraChars[b.id] || [])]
+            .filter(c => !deletedIds.includes(c.id))
+        };
+      });
     }
 
     function getBookById(id) {
@@ -660,11 +666,8 @@
       return list;
     }
 
-    // =========================================================================
-    // 3. TIỆN ÍCH GIAO DIỆN & MINH HỌA SVG
-    // =========================================================================
-    function escapeHTML(str = '') {
-      return String(str)
+    function escapeHTML(str) {
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -672,50 +675,21 @@
         .replace(/'/g, '&#39;');
     }
 
+    function formatCommentWithMentions(text) {
+      const safe = escapeHTML(text);
+      return safe.replace(/(@all|@[A-Za-zÀ-ỹ0-9_.\-]+)/g, '<span class="px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 font-semibold">$1</span>');
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
+      if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    function generateBookSVG(book) {
-      const bg = book.color || '#f43f5e';
-      const initial = (book.title || 'S').trim().charAt(0).toUpperCase();
-      return `
-        <svg viewBox="0 0 600 220" class="w-full h-auto block rounded-xl" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="g-${escapeHTML(book.id)}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${bg}" stop-opacity="0.95"/>
-              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.88"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="220" rx="16" fill="url(#g-${escapeHTML(book.id)})"/>
-          <circle cx="510" cy="40" r="95" fill="#ffffff" fill-opacity="0.08"/>
-          <circle cx="90" cy="200" r="110" fill="#ffffff" fill-opacity="0.06"/>
-          <g transform="translate(36, 46)">
-            <rect x="0" y="0" width="90" height="128" rx="10" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2"/>
-            <text x="45" y="76" text-anchor="middle" fill="#ffffff" font-size="48" font-weight="800" font-family="Inter, sans-serif">${escapeHTML(initial)}</text>
-          </g>
-          <text x="150" y="92" fill="#ffffff" font-size="22" font-weight="800" font-family="Inter, sans-serif">${escapeHTML(book.title.slice(0, 32))}${book.title.length > 32 ? '…' : ''}</text>
-          <text x="150" y="122" fill="#f8fafc" fill-opacity="0.85" font-size="14" font-weight="500" font-family="Inter, sans-serif">${escapeHTML(book.author)}</text>
-          <text x="150" y="156" fill="#fef08a" font-size="13" font-weight="600" font-family="Inter, sans-serif">★ ${Number(book.rating || 4.5).toFixed(1)} · halinvasach</text>
-        </svg>
-      `;
-    }
-
-    function formatCommentWithMentions(text) {
-      const escaped = escapeHTML(text);
-      return escaped.replace(/@([A-Za-zÀ-ỹ0-9_.\- ]{2,28})/g, (m) =>
-        `<span class="font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 px-1 rounded">${m}</span>`
-      );
-    }
-
-    // =========================================================================
-    // 4. KẾT NỐI GEMINI AI THẬT (GEMINI-FLASH-LATEST + THINKING BUDGET 0)
-    // =========================================================================
     function getSavedGeminiKey() {
       return (localStorage.getItem(STORAGE_KEYS.key) || '').trim();
     }
@@ -725,92 +699,298 @@
       const dot = document.getElementById('aiStatusDot');
       const status = document.getElementById('aiSettingsStatus');
       if (dot) {
-        dot.className = hasKey ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-400';
+        dot.className = `w-2 h-2 rounded-full ${hasKey ? 'bg-emerald-500' : 'bg-amber-400'}`;
       }
       if (status) {
-        status.textContent = hasKey ? '✅ Đã lưu API key (đang bật AI thật)' : '⚠️ Chưa có API key — hãy dán key để dùng AI';
-        status.className = hasKey ? 'text-xs font-medium text-emerald-600 dark:text-emerald-400' : 'text-xs font-medium text-amber-600 dark:text-amber-400';
+        status.textContent = hasKey ? '✅ Đã lưu Gemini API key (sẵn sàng gọi AI thật).' : 'Chưa có API key — hãy dán key từ Google AI Studio.';
+        status.className = `text-xs font-medium ${hasKey ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
       }
     }
 
-    async function callGeminiJSON(systemPrompt, userPrompt, maxTokens = 260) {
+    async function callGeminiJSON(systemPrompt, userPrompt, maxOutputTokens = 260) {
       const apiKey = getSavedGeminiKey();
-      if (!apiKey) {
-        throw new Error('NO_KEY');
-      }
+      if (!apiKey) throw new Error('NO_KEY');
 
-      const models = [
+      const MODELS = [
         'gemini-2.0-flash',
         'gemini-2.0-flash-lite',
         'gemini-1.5-flash',
         'gemini-flash-latest'
       ];
 
-      let lastStatus = 'UNKNOWN';
-      // Thử tối đa 2 vòng; nghỉ ngắn giữa các lần để vượt qua lỗi quá tải 503 đột xuất
-      for (let attempt = 0; attempt < 2; attempt++) {
-        for (const model of models) {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const generationConfig = {
-            responseMimeType: 'application/json',
-            temperature: 0.85,
-            maxOutputTokens: maxTokens
-          };
-          if (model === 'gemini-flash-latest') {
-            generationConfig.thinkingConfig = { thinkingBudget: 0 };
-          }
+      const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig: {
+          temperature: 0.85,
+          maxOutputTokens,
+          responseMimeType: 'application/json',
+          thinkingConfig: { thinkingBudget: 0 }
+        }
+      };
 
+      let data = null;
+      let lastStatus = null;
+
+      for (let attempt = 0; attempt < 2 && !data; attempt++) {
+        for (const model of MODELS) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
           const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-              generationConfig
-            })
+            body: JSON.stringify(payload)
           });
 
           if (res.ok) {
-            const data = await res.json();
-            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            return JSON.parse(raw);
+            data = await res.json();
+            break;
           }
 
           lastStatus = res.status;
-          // Nếu quá tải (503), chạm giới hạn (429) hoặc không tìm thấy (404) thì nghỉ 800ms rồi thử model tiếp theo
-          if (![503, 429, 404].includes(res.status)) {
-            throw new Error(`HTTP_${lastStatus}`);
-          }
+          if (![503, 429, 404].includes(res.status)) break;
           await new Promise(r => setTimeout(r, 800));
         }
-        // Nếu cả vòng đều bận, nghỉ 1.5 giây rồi thử lại vòng 2
-        if (attempt === 0) {
+        if (!data && attempt === 0) {
           await new Promise(r => setTimeout(r, 1500));
         }
       }
 
-      throw new Error(`HTTP_${lastStatus}`);
+      if (!data) throw new Error(`HTTP_${lastStatus || 'ERR'}`);
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      return JSON.parse(cleaned);
     }
 
-    async function fetchCharacterReplies(post, userText) {
+    async function suggestCharactersWithAI(book) {
+      const existing = (book.characters || []).map(c => c.name).join(', ') || 'chưa có';
+      const notes = (state.bookDocs[book.id]?.notes || '').slice(0, 600);
+      const systemPrompt = `Bạn là trợ lý sách. Hãy gợi ý 3 đến 5 nhân vật nổi bật còn THIẾU của cuốn sách (không trùng với danh sách đã có).
+Trả về JSON đúng dạng: [{"name":"Tên","emoji":"😀","role":"Mô tả tính cách ngắn gọn dưới 20 từ"}]`;
+      const userPrompt = `Sách: ${book.title} - Tác giả: ${book.author}\nTóm tắt: ${book.summary}\nNhân vật đã có: ${existing}\n${notes ? 'Ghi chú cốt truyện: ' + notes : ''}`;
+      const parsed = await callGeminiJSON(systemPrompt, userPrompt, 420);
+      return Array.isArray(parsed) ? parsed : [];
+    }
+
+    async function callAiForNewPost() {
+      const books = getAllBooks();
+      const book = books[Math.floor(Math.random() * books.length)];
+      const chars = book.characters || [];
+      const ch = chars[Math.floor(Math.random() * chars.length)] || { name: 'Bạn đọc', emoji: '📖', role: 'yêu sách' };
+      const systemPrompt = `Đóng vai nhân vật sách đăng 1 bài ngắn trên mạng xã hội ôn sách (dưới 40 từ, dí dỏm, đúng tính cách).
+Trả về JSON: {"mood":"trạng thái ngắn","body":"nội dung bài đăng"}`;
+      const parsed = await callGeminiJSON(systemPrompt, `Sách: ${book.title}. Nhân vật: ${ch.name} (${ch.emoji}) - ${ch.role}.`, 180);
+      const post = {
+        id: 'ai-' + Date.now(),
+        type: 'character',
+        bookId: book.id,
+        authorName: ch.name,
+        authorEmoji: ch.emoji,
+        mood: parsed?.mood || book.mood || 'vừa chia sẻ một dòng ngắn',
+        body: parsed?.body || book.remember || book.summary,
+        gradient: POST_GRADIENTS[Math.floor(Math.random() * POST_GRADIENTS.length)],
+        createdAt: Date.now()
+      };
+      state.aiPosts.unshift(post);
+      saveJSON(STORAGE_KEYS.aiPosts, state.aiPosts);
+      buildPosts();
+      renderCurrentView();
+      showToast(`✨ ${ch.name} vừa đăng bài mới!`);
+    }
+
+    function generateBookSVG(book) {
+      const color = book.color || '#f43f5e';
+      const title = escapeHTML(book.title.length > 34 ? book.title.slice(0, 32) + '…' : book.title);
+      const author = escapeHTML(book.author);
+      return `
+        <svg viewBox="0 0 400 180" class="w-full h-auto rounded-xl shadow-sm block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg-${book.id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${color}" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.9" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="180" rx="14" fill="url(#bg-${book.id})" />
+          <circle cx="340" cy="40" r="55" fill="#ffffff" fill-opacity="0.08" />
+          <circle cx="70" cy="150" r="45" fill="#ffffff" fill-opacity="0.06" />
+          <text x="24" y="48" fill="#fef08a" font-size="13" font-weight="700" font-family="Inter, sans-serif">★ ${Number(book.rating || 4.5).toFixed(1)} · ${escapeHTML((GENRES.find(g => g.id === book.genre)?.name || 'Sách').toUpperCase())}</text>
+          <text x="24" y="96" fill="#ffffff" font-size="20" font-weight="800" font-family="Inter, sans-serif">${title}</text>
+          <text x="24" y="130" fill="#e2e8f0" font-size="14" font-weight="500" font-family="Inter, sans-serif">${author}</text>
+        </svg>
+      `;
+    }
+
+    function buildPosts() {
+      const books = getAllBooks();
+      const basePosts = books.map((b, i) => ({
+        id: `book-${b.id}`,
+        type: 'book',
+        bookId: b.id,
+        authorName: b.title,
+        authorEmoji: GENRES.find(g => g.id === b.genre)?.emoji || '📖',
+        mood: b.mood || `của ${b.author}`,
+        body: b.summary,
+        detail: b.detail,
+        spoiler: b.spoiler,
+        remember: b.remember,
+        createdAt: 1000 - i
+      }));
+
+      const charPosts = [];
+      books.forEach((b, i) => {
+        const ch = b.characters?.[0];
+        if (!ch) return;
+        charPosts.push({
+          id: `char-${b.id}-${ch.id}`,
+          type: 'character',
+          bookId: b.id,
+          authorName: ch.name,
+          authorEmoji: ch.emoji,
+          mood: `từ "${b.title}"`,
+          body: `"${b.remember || b.summary}"`,
+          gradient: POST_GRADIENTS[i % POST_GRADIENTS.length],
+          createdAt: 900 - i
+        });
+      });
+
+      const quizPosts = books.slice(0, 4).map((b, i) => {
+        const wrong = books.filter(x => x.id !== b.id).slice(i, i + 2).map(x => x.author);
+        const options = [b.author, ...wrong].sort(() => Math.random() - 0.5);
+        return {
+          id: `quiz-${b.id}`,
+          type: 'quiz',
+          bookId: b.id,
+          question: `Ai là tác giả của cuốn "${b.title}"?`,
+          options,
+          correct: options.indexOf(b.author),
+          explain: `"${b.title}" là tác phẩm của ${b.author}.`,
+          createdAt: 850 - i
+        };
+      });
+
+      state.posts = [...state.userPosts, ...state.aiPosts, ...basePosts, ...charPosts, ...quizPosts];
+    }
+
+    function shufflePosts() {
+      const fixed = state.posts.filter(p => p.type === 'user' || p.type === 'ai');
+      const rest = state.posts.filter(p => p.type !== 'user' && p.type !== 'ai').sort(() => Math.random() - 0.5);
+      state.posts = [...fixed, ...rest];
+      renderCurrentView();
+      showToast('🔀 Đã trộn mới bảng tin!');
+    }
+
+    function renderGenres() {
+      const el = document.getElementById('genreList');
+      if (!el) return;
+      el.innerHTML = GENRES.map(g => {
+        const active = state.genre === g.id;
+        return `<button data-genre="${g.id}" class="genre-btn px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap shrink-0 ${active ? 'bg-rose-500 text-white shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}"><span>${g.emoji}</span><span>${g.name}</span></button>`;
+      }).join('');
+      el.querySelectorAll('.genre-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.genre = btn.dataset.genre;
+          state.tab = 'feed';
+          renderCurrentView();
+        });
+      });
+    }
+
+    function renderStories() {
+      const el = document.getElementById('storiesRow');
+      if (!el) return;
+      el.innerHTML = GENRES.filter(g => g.id !== 'all').map(g => `
+        <button data-story="${g.id}" class="story-btn shrink-0 w-24 text-center space-y-1.5 group">
+          <div class="w-16 h-16 mx-auto rounded-full p-0.5 bg-gradient-to-br ${g.color} group-hover:scale-105 transition">
+            <div class="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-2xl">${g.emoji}</div>
+          </div>
+          <p class="text-[11px] font-semibold leading-tight line-clamp-2">${g.name}</p>
+        </button>
+      `).join('');
+      el.querySelectorAll('.story-btn').forEach(btn => {
+        btn.addEventListener('click', () => openStoryModal(btn.dataset.story));
+      });
+    }
+
+    function renderRightSidebar() {
+      const topEl = document.getElementById('topRatedList');
+      if (topEl) {
+        const top = [...getAllBooks()].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 5);
+        topEl.innerHTML = top.map(b => `
+          <button data-open-book="${b.id}" class="w-full text-left flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">${escapeHTML(b.title)}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHTML(b.author)}</p>
+            </div>
+            <span class="text-[11px] font-bold text-amber-600 dark:text-amber-400 shrink-0">★ ${Number(b.rating || 4.5).toFixed(1)}</span>
+          </button>
+        `).join('');
+        topEl.querySelectorAll('[data-open-book]').forEach(btn => {
+          btn.addEventListener('click', () => openBookModal(btn.dataset.openBook));
+        });
+      }
+
+      const charEl = document.getElementById('charactersList');
+      if (charEl) {
+        const chars = getAllCharacters();
+        charEl.innerHTML = chars.map(c => {
+          const active = state.charFilter === c.name;
+          return `<button data-filter-char="${escapeHTML(c.name)}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition flex items-center gap-1 ${active ? 'bg-rose-500 text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'}"><span>${c.emoji}</span><span>${escapeHTML(c.name)}</span></button>`;
+        }).join('');
+        charEl.querySelectorAll('[data-filter-char]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const name = btn.dataset.filterChar;
+            state.charFilter = state.charFilter === name ? null : name;
+            state.tab = 'feed';
+            renderCurrentView();
+          });
+        });
+      }
+
+      const genreSel = document.getElementById('newBookGenre');
+      if (genreSel && !genreSel.options.length) {
+        genreSel.innerHTML = GENRES.filter(g => g.id !== 'all')
+          .map(g => `<option value="${g.id}">${g.emoji} ${g.name}</option>`).join('');
+      }
+    }
+    async function fetchCharacterReplies(post, userText, isNewUserPost = false) {
       const book = getBookById(post.bookId);
       const bookDocs = book ? (state.bookDocs[book.id] || {}) : {};
       const allChars = getAllCharacters();
+      const lowerText = (userText || '').toLowerCase();
+      const isTagAll = /(^|\s)@all\b/i.test(userText || '');
 
       // Ưu tiên nhân vật được @tag
-      const tagged = allChars.filter(c => userText.toLowerCase().includes('@' + c.name.toLowerCase()));
-      const pool = book && book.characters?.length
-        ? [...tagged, ...book.characters.filter(c => !tagged.some(t => t.id === c.id))]
-        : [...tagged, ...allChars];
+      const tagged = allChars.filter(c => lowerText.includes('@' + c.name.toLowerCase()));
+      let pool = [];
+      let replyCount = '1-2';
+      let maxChars = 6;
+      let maxTokens = 240;
 
-      const charDesc = pool.slice(0, 6).map(c => `- ${c.name} (${c.emoji}): ${c.role}`).join('\n');
+      if (isTagAll) {
+        const source = book && book.characters?.length ? book.characters : [...allChars].sort(() => Math.random() - 0.5);
+        pool = source.slice(0, 6);
+        replyCount = `3-${Math.min(5, Math.max(3, pool.length))}`;
+        maxChars = 6;
+        maxTokens = 420;
+      } else if (isNewUserPost && !tagged.length) {
+        const source = book && book.characters?.length ? book.characters : [...allChars].sort(() => Math.random() - 0.5);
+        pool = source.slice(0, 5);
+        replyCount = `2-${Math.min(4, Math.max(2, pool.length))}`;
+        maxChars = 5;
+        maxTokens = 360;
+      } else {
+        pool = book && book.characters?.length
+          ? [...tagged, ...book.characters.filter(c => !tagged.some(t => t.id === c.id))]
+          : [...tagged, ...allChars];
+      }
+
+      const charDesc = pool.slice(0, maxChars).map(c => `- ${c.name} (${c.emoji}): ${c.role}`).join('\n');
       const contextSnippet = [
         book ? `Sách: ${book.title} (${book.author}). ${book.summary}` : '',
         bookDocs.notes ? `Ghi chú cốt truyện: ${bookDocs.notes.slice(0, 400)}` : '',
         `Bài đăng: "${post.body || post.summary || ''}"`
       ].filter(Boolean).join('\n');
 
-      const systemPrompt = `Bạn đóng vai 1-2 nhân vật sách trả lời bình luận người dùng.
+      const systemPrompt = `Bạn đóng vai ${replyCount} nhân vật sách trả lời ${isNewUserPost ? 'bài đăng mới' : 'bình luận'} của người dùng.
 QUY TẮC:
 - Trả về JSON đúng dạng: [{"name":"Tên nhân vật","emoji":"😀","text":"Lời thoại"}]
 - Mỗi câu dưới 40 từ, tự nhiên, dí dỏm, đúng tính cách. Nếu người dùng buồn thì chuyển sang giọng ấm áp.
@@ -819,214 +999,8 @@ QUY TẮC:
 Danh sách nhân vật có thể dùng:
 ${charDesc}`;
 
-      const parsed = await callGeminiJSON(systemPrompt, `${contextSnippet}\nBình luận của bạn đọc: "${userText}"`, 220);
-      return Array.isArray(parsed) ? parsed.slice(0, 2) : [];
-    }
-
-    async function callAiForNewPost() {
-      const books = getAllBooks();
-      const book = books[Math.floor(Math.random() * books.length)];
-      const char = (book.characters && book.characters.length)
-        ? book.characters[Math.floor(Math.random() * book.characters.length)]
-        : { name: book.title, emoji: '📖', role: 'Cuốn sách dí dỏm' };
-
-      const systemPrompt = `Bạn đóng vai nhân vật "${char.name}" (${char.role}) từ sách "${book.title}".
-Hãy viết 1 bài đăng ngắn kiểu mạng xã hội (dưới 45 từ), vui nhộn, đúng tính cách.
-Trả về JSON: {"mood":"đang ...","text":"nội dung bài đăng"}`;
-
-      const parsed = await callGeminiJSON(systemPrompt, 'Hãy đăng một status mới thật đáng yêu và ngắn gọn.', 160);
-      if (!parsed || !parsed.text) throw new Error('BAD_JSON');
-
-      const newPost = {
-        id: 'ai-' + Date.now(),
-        type: 'character',
-        bookId: book.id,
-        authorName: char.name,
-        authorEmoji: char.emoji,
-        mood: parsed.mood || 'vừa đăng một status mới',
-        body: parsed.text,
-        gradient: POST_GRADIENTS[Math.floor(Math.random() * POST_GRADIENTS.length)],
-        createdAt: Date.now()
-      };
-      state.aiPosts.unshift(newPost);
-      saveJSON(STORAGE_KEYS.aiPosts, state.aiPosts);
-      buildPosts();
-      renderCurrentView();
-      showToast(`✨ ${char.name} vừa đăng bài mới!`);
-    }
-
-    async function suggestCharactersWithAI(book) {
-      const docNotes = (state.bookDocs[book.id]?.notes || '').slice(0, 400);
-      const existingNames = (book.characters || []).map(c => c.name).join(', ');
-      const systemPrompt = `Gợi ý 3 nhân vật nổi bật CÒN THIẾU trong cuốn sách "${book.title}" của ${book.author} (đã có: ${existingNames}).
-Nếu sách không có nhân vật hư cấu, hãy gợi ý nhân vật vui tượng trưng từ ý tưởng trong sách (không đóng giả tác giả thật).
-Trả về JSON mảng: [{"name":"Tên","emoji":"😀","role":"tính cách 1 câu ngắn"}]`;
-
-      const parsed = await callGeminiJSON(systemPrompt, `Tóm tắt thêm: ${book.summary}. ${docNotes}`, 260);
-      return Array.isArray(parsed) ? parsed.slice(0, 4) : [];
-    }
-
-    // =========================================================================
-    // 5. XÂY DỰNG BÀI ĐĂNG TRÊN BẢNG TIN
-    // =========================================================================
-    function buildPosts() {
-      const posts = [];
-
-      // Bài do người dùng đăng & bài AI tạo mới
-      state.userPosts.forEach(p => posts.push(p));
-      state.aiPosts.forEach(p => posts.push(p));
-
-      // Bài chính của từng cuốn sách + 1 bài nhân vật + 1 vài câu đố
-      getAllBooks().forEach((book, idx) => {
-        posts.push({
-          id: `book-${book.id}`,
-          type: 'book',
-          bookId: book.id,
-          authorName: book.title,
-          authorEmoji: '📖',
-          mood: book.mood || 'đang chờ bạn lật mở trang mới',
-          body: book.summary,
-          detail: book.detail || book.summary,
-          spoiler: book.spoiler || '',
-          remember: book.remember || ''
-        });
-
-        if (book.characters && book.characters.length) {
-          const ch = book.characters[0];
-          posts.push({
-            id: `char-${book.id}`,
-            type: 'character',
-            bookId: book.id,
-            authorName: ch.name,
-            authorEmoji: ch.emoji,
-            mood: `đang tâm sự từ "${book.title}"`,
-            body: `"${book.remember || book.summary}"`,
-            gradient: POST_GRADIENTS[idx % POST_GRADIENTS.length]
-          });
-        }
-      });
-
-      // Xen 2 câu đố trắc nghiệm vui
-      posts.splice(3, 0, {
-        id: 'quiz-1',
-        type: 'quiz',
-        bookId: 'hoangtube',
-        question: 'Trong "Hoàng tử bé", điều gì làm nên sự đặc biệt của bông hoa hồng?',
-        options: [
-          'Nó biết nói tiếng Pháp rất giỏi',
-          'Thời gian Hoàng tử bé đã dành để chăm sóc nó',
-          'Nó là bông hoa đắt nhất hành tinh B-612'
-        ],
-        correct: 1,
-        explain: 'Cáo nhỏ đã dặn: chính thời gian bạn bỏ ra cho bông hoa hồng của mình khiến nó trở nên quan trọng!'
-      });
-
-      posts.splice(9, 0, {
-        id: 'quiz-2',
-        type: 'quiz',
-        bookId: 'hp',
-        question: 'Ai là người luôn nhắc nhẹ cả nhóm mỗi khi ai đó quên chi tiết trong thư viện Hogwarts?',
-        options: ['Ron Weasley', 'Hermione Granger', 'Đội trưởng Thorne'],
-        correct: 1,
-        explain: 'Chính xác là Hermione Granger — "bách khoa toàn thư sống" của bộ ba!'
-      });
-
-      state.posts = posts;
-    }
-
-    function shufflePosts() {
-      const fixed = state.posts.filter(p => p.type === 'user' || p.id.startsWith('ai-'));
-      const rest = state.posts.filter(p => p.type !== 'user' && !p.id.startsWith('ai-'));
-      for (let i = rest.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [rest[i], rest[j]] = [rest[j], rest[i]];
-      }
-      state.posts = [...fixed, ...rest];
-      renderCurrentView();
-      showToast('🔀 Đã trộn bài mới trên bảng tin!');
-    }
-
-    // =========================================================================
-    // 6. HIỂN THỊ GIAO DIỆN
-    // =========================================================================
-    function renderGenres() {
-      const el = document.getElementById('genreList');
-      el.innerHTML = GENRES.map(g => {
-        const active = state.genre === g.id && !state.charFilter;
-        return `
-          <button data-genre="${g.id}" class="genre-btn flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition ${active ? 'bg-rose-500 text-white shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}">
-            <span>${g.emoji}</span>
-            <span>${g.name}</span>
-          </button>
-        `;
-      }).join('');
-
-      el.querySelectorAll('.genre-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.genre = btn.dataset.genre;
-          state.charFilter = null;
-          state.tab = 'feed';
-          renderCurrentView();
-        });
-      });
-
-      // Cập nhật dropdown thể loại trong modal Thêm sách
-      const sel = document.getElementById('newBookGenre');
-      if (sel) {
-        sel.innerHTML = GENRES.filter(g => g.id !== 'all').map(g => `<option value="${g.id}">${g.emoji} ${g.name}</option>`).join('');
-      }
-    }
-
-    function renderStories() {
-      const el = document.getElementById('storiesRow');
-      el.innerHTML = GENRES.filter(g => g.id !== 'all').map(g => `
-        <button data-story-genre="${g.id}" class="story-btn flex flex-col items-center gap-1.5 shrink-0 w-20 group">
-          <div class="w-16 h-16 rounded-full p-[3px] bg-gradient-to-tr ${g.color} group-hover:scale-105 transition">
-            <div class="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-2xl">${g.emoji}</div>
-          </div>
-          <span class="text-[11px] font-semibold text-center leading-tight line-clamp-2 text-slate-700 dark:text-slate-300">${g.name}</span>
-        </button>
-      `).join('');
-
-      el.querySelectorAll('.story-btn').forEach(btn => {
-        btn.addEventListener('click', () => openStoryModal(btn.dataset.storyGenre));
-      });
-    }
-
-    function renderRightSidebar() {
-      const books = getAllBooks();
-      const top = [...books].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 5);
-      document.getElementById('topRatedList').innerHTML = top.map(b => `
-        <button data-open-book="${b.id}" class="w-full text-left flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <div class="min-w-0">
-            <p class="text-xs font-bold truncate">${escapeHTML(b.title)}</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHTML(b.author)}</p>
-          </div>
-          <span class="text-xs font-bold text-amber-600 dark:text-amber-400 shrink-0">★ ${Number(b.rating || 4.5).toFixed(1)}</span>
-        </button>
-      `).join('');
-
-      const chars = getAllCharacters();
-      document.getElementById('charactersList').innerHTML = chars.map(c => {
-        const active = state.charFilter === c.name;
-        return `
-          <button data-char="${escapeHTML(c.name)}" class="char-filter-btn px-2.5 py-1 rounded-full text-xs font-medium border transition ${active ? 'bg-rose-500 text-white border-rose-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-rose-400'}">
-            ${c.emoji} ${escapeHTML(c.name)}
-          </button>
-        `;
-      }).join('');
-
-      document.querySelectorAll('[data-open-book]').forEach(btn => {
-        btn.addEventListener('click', () => openBookModal(btn.dataset.openBook));
-      });
-      document.querySelectorAll('.char-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const name = btn.dataset.char;
-          state.charFilter = state.charFilter === name ? null : name;
-          state.tab = 'feed';
-          renderCurrentView();
-        });
-      });
+      const parsed = await callGeminiJSON(systemPrompt, `${contextSnippet}\n${isNewUserPost ? 'Nội dung bài đăng' : 'Bình luận của bạn đọc'}: "${userText}"`, maxTokens);
+      return Array.isArray(parsed) ? parsed.slice(0, isTagAll ? 5 : isNewUserPost ? 4 : 2) : [];
     }
 
     function renderPostCard(post) {
@@ -1212,20 +1186,21 @@ Trả về JSON mảng: [{"name":"Tên","emoji":"😀","role":"tính cách 1 câ
       });
     }
 
-    async function triggerAiCommentReplies(post, userText) {
+    async function triggerAiCommentReplies(post, userText, isNewUserPost = false) {
       const box = document.getElementById(`comments-${post.id}`);
       const typingId = `typing-${post.id}`;
       if (box) {
         const div = document.createElement('div');
         div.id = typingId;
         div.className = 'text-xs italic text-slate-400 pl-9';
-        div.textContent = 'Nhân vật đang viết...';
+        div.textContent = isNewUserPost ? 'Mọi người đang vào bình luận...' : 'Nhân vật đang viết...';
         box.appendChild(div);
       }
 
       try {
-        const replies = await fetchCharacterReplies(post, userText);
+        const replies = await fetchCharacterReplies(post, userText, isNewUserPost);
         if (!replies.length) throw new Error('EMPTY');
+        if (!state.comments[post.id]) state.comments[post.id] = [];
         replies.forEach(r => {
           state.comments[post.id].push({
             author: r.name || 'Nhân vật',
@@ -1238,6 +1213,7 @@ Trả về JSON mảng: [{"name":"Tên","emoji":"😀","role":"tính cách 1 câ
         const msg = err.message === 'NO_KEY'
           ? 'Bạn chưa nhập Gemini API key. Bấm nút ⚙️ AI ở góc trên bên phải để dán key nhé!'
           : `Chưa kết nối được với AI (${err.message}). Bạn kiểm tra lại API key hoặc thử lại sau nhé!`;
+        if (!state.comments[post.id]) state.comments[post.id] = [];
         state.comments[post.id].push({
           author: 'Hệ thống',
           emoji: '⚠️',
@@ -1381,12 +1357,15 @@ Trả về JSON mảng: [{"name":"Tên","emoji":"😀","role":"tính cách 1 câ
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${book.characters.map(c => `
-              <div class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
-                <span class="text-lg shrink-0">${c.emoji}</span>
-                <div>
-                  <p class="font-bold">${escapeHTML(c.name)}</p>
-                  <p class="text-slate-500 dark:text-slate-400">${escapeHTML(c.role)}</p>
+              <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+                <div class="flex items-start gap-2 min-w-0">
+                  <span class="text-lg shrink-0">${c.emoji}</span>
+                  <div class="min-w-0">
+                    <p class="font-bold truncate">${escapeHTML(c.name)}</p>
+                    <p class="text-slate-500 dark:text-slate-400">${escapeHTML(c.role)}</p>
+                  </div>
                 </div>
+                <button type="button" data-del-char="${escapeHTML(c.id)}" data-del-char-name="${escapeHTML(c.name)}" title="Xóa nhân vật" class="w-6 h-6 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center shrink-0 transition">×</button>
               </div>
             `).join('')}
           </div>
@@ -1413,6 +1392,23 @@ Trả về JSON mảng: [{"name":"Tên","emoji":"😀","role":"tính cách 1 câ
       modal.classList.remove('hidden');
 
       document.getElementById('closeBookModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+
+      content.querySelectorAll('[data-del-char]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const charId = btn.dataset.delChar;
+          const charName = btn.dataset.delCharName;
+          if (!state.deletedChars[bookId]) state.deletedChars[bookId] = [];
+          if (!state.deletedChars[bookId].includes(charId)) {
+            state.deletedChars[bookId].push(charId);
+          }
+          saveJSON(STORAGE_KEYS.deletedChars, state.deletedChars);
+          if (state.charFilter === charName) state.charFilter = null;
+          buildPosts();
+          renderCurrentView();
+          openBookModal(bookId);
+          showToast(`🗑️ Đã xóa nhân vật ${charName}`);
+        });
+      });
 
       document.getElementById('addCharForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1588,7 +1584,13 @@ Trả về JSON mảng: [{"name":"Tên","emoji":"😀","role":"tính cách 1 câ
         return;
       }
       const query = match[1].toLowerCase();
-      const hits = getAllCharacters().filter(c => c.name.toLowerCase().includes(query)).slice(0, 8);
+      const allOption = 'all'.includes(query)
+        ? [{ name: 'all', emoji: '📣', bookTitle: 'Tag toàn bộ nhân vật cùng lúc', isAll: true }]
+        : [];
+      const hits = [
+        ...allOption,
+        ...getAllCharacters().filter(c => c.name.toLowerCase().includes(query)).slice(0, 7)
+      ];
       if (!hits.length) {
         hideMentionMenu();
         return;
@@ -1602,7 +1604,7 @@ Trả về JSON mảng: [{"name":"Tên","emoji":"😀","role":"tính cách 1 câ
         <button type="button" data-pick-char="${escapeHTML(c.name)}" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-slate-800 flex items-center gap-2 text-xs">
           <span class="text-base">${c.emoji}</span>
           <div class="min-w-0">
-            <p class="font-bold truncate">${escapeHTML(c.name)}</p>
+            <p class="font-bold truncate">${c.isAll ? '@all' : escapeHTML(c.name)}</p>
             <p class="text-[10px] text-slate-400 truncate">${escapeHTML(c.bookTitle)}</p>
           </div>
         </button>
@@ -1717,8 +1719,8 @@ Trả về JSON mảng: [{"name":"Tên","emoji":"😀","role":"tính cách 1 câ
         saveJSON(STORAGE_KEYS.userPosts, state.userPosts);
         buildPosts();
         renderCurrentView();
-        showToast('🚀 Đã đăng bài! Đang gọi nhân vật vào bình luận...');
-        await triggerAiCommentReplies(post, text);
+        showToast('🚀 Đã đăng bài! Mọi người đang vào bình luận...');
+        await triggerAiCommentReplies(post, text, true);
       });
 
       // Modal Cài đặt AI
