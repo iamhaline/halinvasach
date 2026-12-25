@@ -767,7 +767,22 @@
 
       if (!data) throw new Error(`HTTP_${lastStatus || 'ERR'}`);
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      // Bỏ thẻ ```json ... ``` nếu AI tự thêm vào
+      let cleaned = rawText
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+
+      // Cắt lấy đúng phần từ dấu { hoặc [ đầu tiên đến dấu } hoặc ] cuối cùng
+      const firstBrace = cleaned.search(/[\[{]/);
+      const lastBrace = Math.max(cleaned.lastIndexOf('}'), cleaned.lastIndexOf(']'));
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+
+      // Bỏ dấu phẩy thừa trước } hoặc ] (lỗi hay gặp khi trả về nhiều nhân vật)
+      cleaned = cleaned.replace(/,\s*([}\]])/g, '$1');
+
       return JSON.parse(cleaned);
     }
 
