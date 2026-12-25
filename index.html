@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>halinvasach - Mạng xã hội ôn lại 19 cuốn sách</title>
+  <!-- Tải Tailwind CSS và bật dark mode theo class -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .card-enter { animation: fadeSlideUp 0.25s ease-out; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased min-h-screen transition-colors duration-200">
+
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Logo & Tên trang riêng -->
+      <button id="brandBtn" class="flex items-center gap-2 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <span class="font-extrabold text-lg tracking-tight hidden sm:inline bg-gradient-to-r from-rose-600 to-amber-600 bg-clip-text text-transparent">halinvasach</span>
+      </button>
+
+      <!-- Ô tìm kiếm -->
+      <div class="flex-1 max-w-md relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+        </svg>
+        <input id="searchInput" type="text" placeholder="Tìm sách, tác giả, nhân vật..." class="w-full pl-9 pr-3 py-2 text-sm rounded-full bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-rose-400 focus:bg-white dark:focus:bg-slate-900 outline-none transition" />
+      </div>
+
+      <!-- Các nút thao tác -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="openAiSettingsBtn" title="Cài đặt Gemini AI" class="p-2 sm:px-3 sm:py-2 rounded-full text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          <span>⚙️</span>
+          <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden md:inline text-xs font-semibold">AI</span>
+        </button>
+
+        <button id="newAiPostBtn" title="Tạo bài đăng mới bằng AI" class="px-3 py-2 rounded-full text-xs sm:text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition flex items-center gap-1">
+          <span>+</span>
+          <span class="hidden sm:inline">Bài mới (AI)</span>
+        </button>
+
+        <button id="shuffleBtn" title="Trộn bài trên bảng tin" class="p-2 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-800/60 transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <button id="themeToggleBtn" title="Đổi nền sáng / tối" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh chuyển 3 mục: Bảng tin, Tủ sách, Đã lưu -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 flex items-center gap-1 sm:gap-2 pb-2 overflow-x-auto no-scrollbar">
+      <button data-tab="feed" class="tab-btn px-4 py-1.5 rounded-full text-sm font-semibold transition whitespace-nowrap">Bảng tin</button>
+      <button data-tab="shelf" class="tab-btn px-4 py-1.5 rounded-full text-sm font-semibold transition whitespace-nowrap">Tủ sách (<span id="shelfCount">19</span>)</button>
+      <button data-tab="saved" class="tab-btn px-4 py-1.5 rounded-full text-sm font-semibold transition whitespace-nowrap">Đã lưu (<span id="savedCount">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- Bố cục chính 3 cột (gom thành 1 cột trên điện thoại) -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Cột trái: Thể loại & Lưu ý -->
+    <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-32 order-2 lg:order-1">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Nhóm thể loại</h2>
+        <div id="genreList" class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar pb-1 lg:pb-0"></div>
+      </div>
+
+      <div class="bg-amber-50 dark:bg-amber-950/30 rounded-2xl border border-amber-200/80 dark:border-amber-800/50 p-4 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+        <p class="font-bold mb-1">📌 Lưu ý nhỏ</p>
+        <p>Tất cả bình luận và bài đăng của nhân vật đều là <strong>lời kể vui</strong> dựa trên ý tưởng trong sách, không phải trích dẫn nguyên văn và không đại diện cho phát ngôn của tác giả thật. Trang mặc định lưu dữ liệu cục bộ trên trình duyệt của bạn.</p>
+      </div>
+    </aside>
+
+    <!-- Cột giữa: Story, Đăng bài & Bảng tin / Tủ sách / Đã lưu -->
+    <section class="lg:col-span-6 space-y-5 order-1 lg:order-2 min-w-0">
+
+      <!-- View: Bảng tin -->
+      <div id="feedView" class="space-y-5">
+        <!-- Hàng Story ôn nhanh theo thể loại -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold">Story ôn nhanh theo thể loại</h2>
+            <label class="inline-flex items-center gap-2 shrink-0 cursor-pointer bg-amber-50 dark:bg-slate-800 px-3 py-1 rounded-full border border-amber-200/80 dark:border-slate-700 select-none text-xs font-medium">
+              <input id="autoPostToggle" type="checkbox" class="accent-rose-500 rounded" />
+              <span>Tự đăng định kỳ</span>
+            </label>
+          </div>
+          <div id="storiesRow" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Khung người dùng tự đăng bài -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-400 to-orange-400 flex items-center justify-center text-lg shrink-0">😊</div>
+            <div class="flex-1 space-y-2.5 min-w-0">
+              <textarea id="userPostInput" rows="2" placeholder="Hôm nay bạn đọc được gì hay? Đăng bài để các nhân vật vào bình luận..." class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-rose-400 resize-none transition"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <select id="userPostBookSelect" class="text-xs rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1.5 border border-slate-200 dark:border-slate-700 outline-none max-w-full">
+                  <option value="">Tất cả nhân vật (ngẫu nhiên)</option>
+                </select>
+                <button id="publishUserPostBtn" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition">Đăng bài</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thanh lọc đang bật -->
+        <div id="activeFilterBar" class="hidden bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-xl px-4 py-2 text-sm flex items-center justify-between gap-2">
+          <span id="activeFilterText" class="font-medium text-rose-800 dark:text-rose-200"></span>
+          <button id="clearFilterBtn" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline shrink-0">Xóa lọc</button>
+        </div>
+
+        <!-- Danh sách bài đăng -->
+        <div id="feedContainer" class="space-y-5"></div>
+      </div>
+
+      <!-- View: Tủ sách (dạng lưới) -->
+      <div id="shelfView" class="hidden space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg font-extrabold">Tủ sách halinvasach</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Bấm vào từng cuốn để xem chi tiết, tải tư liệu hoặc thêm nhân vật.</p>
+          </div>
+          <button id="openAddBookModalBtn" class="px-4 py-2 rounded-full text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition">+ Thêm sách mới</button>
+        </div>
+        <div id="shelfGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- View: Đã lưu -->
+      <div id="savedView" class="hidden space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <h1 class="text-lg font-extrabold">Bài viết đã lưu</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Nơi gom lại những ý chính và bài đăng bạn muốn ôn lại.</p>
+        </div>
+        <div id="savedContainer" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- Cột phải: Sách chấm cao & Danh sách nhân vật -->
+    <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-32 order-3">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">⭐ Sách được chấm cao</h2>
+        <div id="topRatedList" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">🎭 Nhân vật trong sách</h2>
+        <div id="charactersList" class="flex flex-wrap gap-1.5 max-h-64 overflow-y-auto no-scrollbar"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal: Cài đặt AI (Gemini API key) -->
+  <div id="aiSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">⚙️ Cài đặt Gemini AI</h3>
+        <button id="closeAiSettingsBtn" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        Dán <strong>Gemini API key</strong> (từ Google AI Studio) để các nhân vật trả lời bình luận, đăng bài mới và gợi ý nhân vật bằng AI thật. Key chỉ lưu riêng trong <code>localStorage</code> trên trình duyệt của bạn, không gửi đi đâu khác ngoài Google AI.
+      </p>
+      <div class="space-y-2">
+        <label class="text-xs font-semibold">API Key</label>
+        <input id="geminiKeyInput" type="password" placeholder="AIza..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-rose-400" />
+        <p id="aiSettingsStatus" class="text-xs font-medium"></p>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="clearGeminiKeyBtn" class="px-3.5 py-2 rounded-full text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">Xóa key</button>
+        <button id="saveGeminiKeyBtn" class="px-5 py-2 rounded-full text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white transition">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Thêm sách mới -->
+  <div id="addBookModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl w-full max-w-lg p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">📚 Thêm sách mới</h3>
+        <button id="closeAddBookModalBtn" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">✕</button>
+      </div>
+      <form id="addBookForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="newBookTitle" type="text" required placeholder="Tên sách *" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-rose-400" />
+          <input id="newBookAuthor" type="text" required placeholder="Tác giả *" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-rose-400" />
+        </div>
+        <select id="newBookGenre" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none"></select>
+        <input id="newBookSummary" type="text" placeholder="1 câu tóm tắt ngắn về sách..." class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-rose-400" />
+        <textarea id="newBookNotes" rows="3" placeholder="Tóm tắt cốt truyện hoặc cảm nhận ban đầu (tùy chọn)..." class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-rose-400 resize-none"></textarea>
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Đính kèm file sách (PDF / EPUB / AZW3 / TXT - tùy chọn)</label>
+          <input id="newBookFile" type="file" accept=".pdf,.epub,.azw3,.txt,.md" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-rose-100 file:text-rose-700 file:font-semibold hover:file:bg-rose-200 cursor-pointer" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddBookBtn" class="px-4 py-2 rounded-full text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-full text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white">Thêm vào tủ sách</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Chi tiết sách, Tư liệu & Thêm nhân vật -->
+  <div id="bookModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="bookModalContent" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-5"></div>
+  </div>
+
+  <!-- Modal: Xem Story ôn nhanh -->
+  <div id="storyModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="storyModalContent" class="w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative"></div>
+  </div>
+
+  <!-- Menu gợi ý @tag nhân vật -->
+  <div id="mentionMenu" class="hidden fixed z-50 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl w-64 max-h-56 overflow-y-auto p-1.5"></div>
+
+  <!-- Toast thông báo -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-lg transition"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU GỐC: THỂ LOẠI & 19 CUỐN SÁCH + NHÂN VẬT
+    // =========================================================================
+    const GENRES = [
+      { id: 'all', name: 'Tất cả', emoji: '✨', color: 'from-rose-500 to-amber-500' },
+      { id: 'fiction', name: 'Tiểu thuyết & Kỳ ảo', emoji: '🪄', color: 'from-violet-500 to-fuchsia-500' },
+      { id: 'selfhelp', name: 'Tâm lý & Phát triển', emoji: '🌱', color: 'from-emerald-500 to-teal-500' },
+      { id: 'creativity', name: 'Sáng tạo & Công việc', emoji: '🎨', color: 'from-amber-500 to-orange-500' },
+      { id: 'memoir', name: 'Tuổi thơ & Đời sống', emoji: '☁️', color: 'from-sky-500 to-indigo-500' }
+    ];
+
+    const POST_GRADIENTS = [
+      'from-rose-500 to-orange-500',
+      'from-violet-600 to-fuchsia-500',
+      'from-sky-500 to-indigo-600',
+      'from-emerald-500 to-teal-600',
+      'from-amber-500 to-pink-500'
+    ];
+
+    const DEFAULT_BOOKS = [
+      {
+        id: 'lunar',
+        title: 'Tuyển tập The Lunar Chronicles',
+        author: 'Marissa Meyer',
+        genre: 'fiction',
+        rating: 4.9,
+        mood: 'đang sửa cánh tay cơ khí trên tàu Rampion',
+        summary: 'Cổ tích viễn tưởng nơi Lọ Lem là thợ máy cyborg, còn Bạch Tuyết và Cô bé quàng khăn đỏ cùng giải cứu Trái Đất.',
+        detail: 'Series gồm Cinder, Scarlet, Cress và Winter. Mỗi tập mở rộng một tuyến nhân vật mới nhưng vẫn gắn kết chặt chẽ trong cuộc chiến chống Nữ hoàng Levana trên Mặt Trăng.',
+        spoiler: 'Trong phần kết, nhóm Rampion lật đổ thành công Nữ hoàng Levana và khôi phục quyền thừa kế hợp pháp cho Cinder (Công chúa Selene).',
+        remember: 'Khuyết điểm hay nguồn gốc không quyết định bạn là ai — lựa chọn của bạn mới làm nên điều đó.',
+        color: '#8b5cf6',
+        characters: [
+          { id: 'cinder', name: 'Cinder', emoji: '🦾', role: 'Thợ máy cyborg thực tế, hơi cộc tính nhưng cực kỳ tốt bụng và trung thành.' },
+          { id: 'thorne', name: 'Đội trưởng Thorne', emoji: '🚀', role: 'Phi công tự tin quá mức, hay khoe khoang duyên dáng nhưng luôn liều mình vì đồng đội.' },
+          { id: 'scarlet', name: 'Scarlet', emoji: '🧣', role: 'Thẳng thắn, gan dạ, nóng nảy nhưng cực kỳ trọng tình nghĩa.' },
+          { id: 'cress', name: 'Cress', emoji: '🛰️', role: 'Hacker thiên tài, mơ mộng, hơi nhút nhát nhưng vô cùng dũng cảm khi cần.' },
+          { id: 'winter', name: 'Winter', emoji: '❄️', role: 'Công chúa dịu dàng, thương người, có sức mạnh tinh thần bền bỉ.' },
+          { id: 'iko', name: 'Iko', emoji: '🤖', role: 'Android mê thời trang, nói nhiều, hài hước và cực kỳ tận tụy với Cinder.' }
+        ]
+      },
+      {
+        id: 'hp',
+        title: 'Tuyển tập tiểu thuyết Harry Potter',
+        author: 'J.K. Rowling',
+        genre: 'fiction',
+        rating: 5.0,
+        mood: 'đang canh chừng cú đưa thư ở Sảnh Đường',
+        summary: 'Hành trình trưởng thành đầy phép thuật, tình bạn và lòng dũng cảm của cậu bé sống sót tại trường Hogwarts.',
+        detail: 'Bảy năm học là bảy nấc thang trưởng thành: từ niềm vui khám phá thế giới phù thủy cho đến những mất mát và lựa chọn giữa điều đúng đắn với điều dễ dàng.',
+        spoiler: 'Harry chấp nhận hy sinh để phá hủy Trường Sinh Linh Giá trong chính mình và đánh bại Voldemort trong trận chiến cuối cùng tại Hogwarts.',
+        remember: 'Tình yêu thương và lòng trung thành là thứ phép thuật cổ xưa và mạnh mẽ nhất.',
+        color: '#dc2626',
+        characters: [
+          { id: 'harry', name: 'Harry Potter', emoji: '⚡', role: 'Quả cảm, đôi khi bốc đồng, luôn bảo vệ bạn bè hết mình.' },
+          { id: 'hermione', name: 'Hermione Granger', emoji: '📚', role: 'Thông minh, ham đọc sách, hay nhắc nhở nhẹ nhàng khi ai đó nhớ sai chi tiết.' },
+          { id: 'ron', name: 'Ron Weasley', emoji: '♟️', role: 'Hài hước, mê ăn uống, trung thành và giỏi cờ phù thủy.' },
+          { id: 'dumbledore', name: 'Cụ Dumbledore', emoji: '🧙‍♂️', role: 'Điềm tĩnh, sâu sắc, hay nói câu triết lý kèm nụ cười hiền.' },
+          { id: 'snape', name: 'Thầy Snape', emoji: '🧪', role: 'Lạnh lùng, mỉa mai sắc bén nhưng ẩn sâu là lòng trung thành lặng lẽ.' },
+          { id: 'draco', name: 'Draco Malfoy', emoji: '🐍', role: 'Kiêu ngạo, hay châm chọc nhưng nội tâm nhiều mâu thuẫn.' }
+        ]
+      },
+      {
+        id: 'anhhau',
+        title: 'Ảnh hậu pháo hôi muốn giải nghệ',
+        author: 'Mộc Mộc Miêu',
+        genre: 'fiction',
+        rating: 4.5,
+        mood: 'đang lên kế hoạch nghỉ hưu sớm nhưng lại nhận thêm kịch bản',
+        summary: 'Câu chuyện giải trí hài hước khi nhân vật vốn chỉ muốn rút lui yên ổn lại vô tình nổi đình nổi đám.',
+        detail: 'Góc nhìn nhẹ nhàng, dí dỏm về giới showbiz, sự nỗ lực giữ vững chính kiến và cách biến những tình huống trớ trêu thành cơ hội.',
+        spoiler: 'Nữ chính vừa gặt hái thành công thực sự nhờ năng lực diễn xuất, vừa tìm thấy sự bình yên cho riêng mình.',
+        remember: 'Đôi khi càng bớt gồng mình vì ánh nhìn thiên hạ, bạn lại càng tỏa sáng tự nhiên.',
+        color: '#ec4899',
+        characters: [
+          { id: 'anhhau_mc', name: 'Nữ chính muốn giải nghệ', emoji: '🎬', role: 'Chỉ muốn về nhà ngủ và tiêu tiền, nhưng nói câu nào cũng thành viral.' },
+          { id: 'quanly', name: 'Anh Quản Lý', emoji: '📋', role: 'Lo sốt vó mỗi khi nghệ sĩ đòi nghỉ việc, chuyên dập tin đồn.' }
+        ]
+      },
+      {
+        id: 'hoangtube',
+        title: 'Hoàng tử bé',
+        author: 'Antoine de Saint-Exupéry',
+        genre: 'memoir',
+        rating: 5.0,
+        mood: 'đang tưới nước cho đóa hoa hồng trên tiểu tinh cầu B-612',
+        summary: 'Câu chuyện cổ tích dành cho người lớn về tình bạn, sự gắn bó và cách nhìn thế giới bằng trái tim.',
+        detail: 'Qua chuyến du hành qua các hành tinh kỳ lạ, Hoàng tử bé nhận ra những điều người lớn coi là quan trọng đôi khi chỉ là con số vô nghĩa.',
+        spoiler: 'Hoàng tử bé chấp nhận để thân xác lại sa mạc để trở về với bông hoa hồng của mình trên B-612.',
+        remember: 'Người ta chỉ nhìn thấy rõ bằng trái tim; điều cốt lõi thì mắt thường không thấy được.',
+        color: '#f59e0b',
+        characters: [
+          { id: 'littleprince', name: 'Hoàng Tử Bé', emoji: '👑', role: 'Ngây thơ, hay đặt những câu hỏi sâu sắc khiến người lớn phải lặng người.' },
+          { id: 'fox', name: 'Cáo Nhỏ', emoji: '🦊', role: 'Khôn ngoan, ấm áp, luôn nói về sự "cảm hóa" và trách nhiệm.' },
+          { id: 'rose', name: 'Bông Hoa Hồng', emoji: '🌹', role: 'Hơi kiêu kỳ, hay dỗi đáng yêu nhưng thật lòng rất yêu thương Hoàng Tử Bé.' },
+          { id: 'pilot', name: 'Chú Phi Công', emoji: '✈️', role: 'Giàu tình cảm, luôn nhớ về tiếng cười như chuông nhỏ của Hoàng Tử Bé.' }
+        ]
+      },
+      {
+        id: 'tottochan',
+        title: 'Totto-chan bên cửa sổ',
+        author: 'Kuroyanagi Tetsuko',
+        genre: 'memoir',
+        rating: 4.9,
+        mood: 'đang ăn trưa "món từ biển và món từ núi" trong lớp học toa tàu',
+        summary: 'Ký ức ấm áp về ngôi trường Tomoe kỳ diệu — nơi mọi đứa trẻ đều được lắng nghe và tôn trọng.',
+        detail: 'Những câu chuyện nhỏ dung dị về thầy hiệu trưởng Kobayashi và cách giáo dục nuôi dưỡng sự tự tin, nhân ái cho trẻ em.',
+        spoiler: 'Dù ngôi trường toa tàu sau này không còn nguyên vẹn vì chiến tranh, tinh thần của thầy Kobayashi vẫn sống mãi trong Totto-chan.',
+        remember: 'Mỗi đứa trẻ sinh ra đều có nét tốt đẹp riêng — chỉ cần một người thầy kiên nhẫn nhìn thấy.',
+        color: '#0ea5e9',
+        characters: [
+          { id: 'tottochan', name: 'Totto-chan', emoji: '🪟', role: 'Hiếu động, tò mò vô tận, giàu lòng trắc ẩn với mọi người xung quanh.' },
+          { id: 'kobayashi', name: 'Thầy Hiệu Trưởng Kobayashi', emoji: '🚂', role: 'Kiên nhẫn, hiền hậu, luôn lắng nghe học trò nói suốt hàng giờ.' }
+        ]
+      },
+      {
+        id: 'docvi',
+        title: 'Đọc vị bất kỳ ai',
+        author: 'David J. Lieberman',
+        genre: 'selfhelp',
+        rating: 4.3,
+        mood: 'đang quan sát nhẹ nhàng xem ai nói thật',
+        summary: 'Cẩm nang tâm lý ứng dụng giúp hiểu suy nghĩ, động cơ và tránh bị thao túng trong giao tiếp.',
+        detail: 'Sách hệ thống hóa nhiều tình huống thực tế về cách quan sát ngôn ngữ cơ thể, câu hỏi mở và phản ứng tự nhiên của con người.',
+        spoiler: 'Không có tiết lộ cốt truyện — cốt lõi là dùng sự thấu hiểu để bảo vệ bản thân và giao tiếp chân thành hơn.',
+        remember: 'Hiểu người khác là để ứng xử tinh tế hơn, không phải để phán xét.',
+        color: '#10b981',
+        characters: [
+          { id: 'kinhlup', name: 'Kính Lúp Tâm Lý', emoji: '🔍', role: 'Tinh ý, dí dỏm, hay để ý từng chi tiết nhỏ trong câu nói.' }
+        ]
+      },
+      {
+        id: 'kyluat',
+        title: 'Càng kỷ luật càng tự do',
+        author: 'Ca Tây',
+        genre: 'selfhelp',
+        rating: 4.4,
+        mood: 'đang gạch thêm một dòng hoàn thành trong danh sách việc hôm nay',
+        summary: 'Lời nhắc ngắn gọn, sắc sảo về việc làm chủ thói quen để có một cuộc đời chủ động và nhẹ nhõm hơn.',
+        detail: 'Tập hợp những tản văn thực tế về quản lý thời gian, sức khỏe, cảm xúc và mục tiêu cá nhân.',
+        spoiler: 'Sách phi hư cấu — tự do lớn nhất đến từ việc bạn không còn là nô lệ của sự trì hoãn.',
+        remember: 'Kỷ luật không phải là gò bó, mà là chiếc vé dẫn tới sự tự do bền vững.',
+        color: '#14b8a6',
+        characters: [
+          { id: 'dongho', name: 'Đồng Hồ Báo Thức', emoji: '⏰', role: 'Nghiêm khắc nhưng đáng yêu, chuyên rủ dậy sớm làm việc.' }
+        ]
+      },
+      {
+        id: 'yeunhungdieu',
+        title: 'Yêu những điều không hoàn hảo',
+        author: 'Đại đức Hae Min',
+        genre: 'selfhelp',
+        rating: 4.8,
+        mood: 'đang pha một tách trà ấm và hít thở thật sâu',
+        summary: 'Cuốn sách dịu dàng giúp bạn bao dung hơn với chính mình và những người xung quanh.',
+        detail: 'Gồm nhiều mẩu chia sẻ ngắn về tình cảm gia đình, tình yêu, công việc và cách chữa lành những vết thương lòng.',
+        spoiler: 'Không có kết truyện — chỉ có lời nhắn rằng bạn vốn đã đủ tốt ngay cả khi chưa hoàn hảo.',
+        remember: 'Khi bạn ngừng khắt khe với bản thân, thế giới cũng trở nên dịu dàng hơn.',
+        color: '#f472b6',
+        characters: [
+          { id: 'tachtra', name: 'Tách Trà Ấm', emoji: '🍵', role: 'Ấm áp, nhẹ nhàng, chuyên vỗ về mỗi khi ai đó thấy mệt mỏi.' }
+        ]
+      },
+      {
+        id: 'tutin',
+        title: 'Huấn luyện viên tự tin',
+        author: 'Dr. Sarah Jane Arnold',
+        genre: 'selfhelp',
+        rating: 4.2,
+        mood: 'đang tập đứng thẳng vai và nói "mình làm được"',
+        summary: 'Các bài tập thực tế giúp xây dựng sự tự tin từng bước nhỏ mỗi ngày.',
+        detail: 'Tập trung vào việc nhận diện tiếng nói tự phê bình và thay thế bằng hành động cụ thể vừa sức.',
+        spoiler: 'Sách thực hành — tự tin không tự nhiên rơi xuống, mà được tích lũy qua từng chiến thắng nhỏ.',
+        remember: 'Hãy hành động trước khi bạn cảm thấy hoàn toàn sẵn sàng.',
+        color: '#6366f1',
+        characters: [
+          { id: 'guong', name: 'Chiếc Gương Cổ Vũ', emoji: '🪞', role: 'Nhiệt tình, hay khen ngợi đúng lúc để tiếp thêm dũng khí.' }
+        ]
+      },
+      {
+        id: 'binhtinh',
+        title: 'Huấn luyện viên bình tĩnh',
+        author: 'Dr. Sarah Jane Arnold',
+        genre: 'selfhelp',
+        rating: 4.4,
+        mood: 'đang đếm 4-4-4 để hạ nhiệt giữa deadline',
+        summary: 'Bí kíp giữ tâm trí vững vàng và xử lý căng thẳng trong cuộc sống bận rộn.',
+        detail: 'Các kỹ thuật thư giãn, điều chỉnh hơi thở và sắp xếp lại góc nhìn khi áp lực dâng cao.',
+        spoiler: 'Không có kết truyện — bình tĩnh là một kỹ năng ai cũng luyện được.',
+        remember: 'Bạn không thể ngăn những con sóng đến, nhưng có thể học cách giữ thăng bằng trên ván.',
+        color: '#06b6d4',
+        characters: [
+          { id: 'nhiptho', name: 'Nhịp Thở Sâu', emoji: '🌬️', role: 'Điềm đạm, nói chậm rãi, luôn nhắc mọi người đừng vội phản ứng.' }
+        ]
+      },
+      {
+        id: 'lamdi',
+        title: 'Làm đi chờ chi - Giải pháp chữa bệnh trì hoãn',
+        author: 'Andy Ramage',
+        genre: 'selfhelp',
+        rating: 4.3,
+        mood: 'đang bật chế độ "làm thử đúng 5 phút"',
+        summary: 'Chiến lược thực tế để vượt qua sức ì và bắt tay vào việc ngay lập tức.',
+        detail: 'Chia nhỏ mục tiêu, cắt giảm yếu tố gây xao nhãng và tạo đà bằng những bước khởi động cực nhẹ.',
+        spoiler: 'Sách kỹ năng — bước khó nhất luôn là bước bắt đầu đầu tiên.',
+        remember: 'Hoàn thành quan trọng hơn hoàn hảo.',
+        color: '#f97316',
+        characters: [
+          { id: 'nutstart', name: 'Nút Bắt Đầu', emoji: '▶️', role: 'Năng động, hay giục nhẹ mỗi khi có ai định "để mai làm".' }
+        ]
+      },
+      {
+        id: 'sangtao',
+        title: 'Sáng tạo là đại dương',
+        author: 'Harriet Griffy',
+        genre: 'creativity',
+        rating: 4.3,
+        mood: 'đang lặn tìm ý tưởng mới dưới đáy sổ tay',
+        summary: 'Gợi mở nguồn cảm hứng và cách nuôi dưỡng tư duy sáng tạo không giới hạn.',
+        detail: 'Khuyến khích bạn thử nghiệm, tò mò và chấp nhận những bản nháp chưa tròn trịa.',
+        spoiler: 'Không có kết truyện — sáng tạo là dòng chảy không bao giờ cạn.',
+        remember: 'Ý tưởng hay nhất thường xuất hiện khi bạn cho phép mình được chơi đùa với nó.',
+        color: '#0284c7',
+        characters: [
+          { id: 'bútchì', name: 'Bút Chì Sóng Biển', emoji: '✏️', role: 'Phóng khoáng, mê thử nghiệm đủ thứ ý tưởng điên rồ.' }
+        ]
+      },
+      {
+        id: 'culamdi',
+        title: 'Cứ làm đi (Just Keep Going)',
+        author: 'Austin Kleon',
+        genre: 'creativity',
+        rating: 4.6,
+        mood: 'đang dán thêm ghi chú mới lên bảng ý tưởng',
+        summary: '10 cách giữ lửa sáng tạo và tinh thần lạc quan trong cả lúc thuận lợi lẫn bế tắc.',
+        detail: 'Sách ngắn gọn, giàu minh họa, nhắc nhở chúng ta sống chậm lại, chăm sóc thói quen và làm việc đều đặn mỗi ngày.',
+        spoiler: 'Phi hư cấu — cứ tiếp tục làm, từng ngày một.',
+        remember: 'Danh từ không quan trọng bằng động từ: hãy cứ làm đi.',
+        color: '#eab308',
+        characters: [
+          { id: 'so_tay', name: 'Cuốn Sổ Nháp', emoji: '📓', role: 'Vui tính, chẳng sợ sai, luôn sẵn sàng nhận những nét vẽ nguệch ngoạc.' }
+        ]
+      },
+      {
+        id: 'tedtalks',
+        title: 'Great TED Talks: Sáng tạo trong thời đại mới',
+        author: 'Nhiều diễn giả',
+        genre: 'creativity',
+        rating: 4.4,
+        mood: 'đang chỉnh micro chuẩn bị cho bài nói 18 phút',
+        summary: 'Tổng hợp những góc nhìn truyền cảm hứng về đổi mới và sáng tạo từ sân khấu TED.',
+        detail: 'Mỗi chương là một ý tưởng đáng suy ngẫm về cách kết hợp công nghệ, nghệ thuật và sự tò mò của con người.',
+        spoiler: 'Không có kết truyện — mỗi ý tưởng là một tia lửa mở ra câu chuyện riêng của bạn.',
+        remember: 'Đổi mới bắt đầu từ việc dám đặt câu hỏi "Tại sao lại không?".',
+        color: '#ef4444',
+        characters: [
+          { id: 'micro', name: 'Micro Đỏ', emoji: '🎤', role: 'Truyền cảm hứng, ngắn gọn súc tích, luôn thích đặt câu hỏi mở.' }
+        ]
+      },
+      {
+        id: 'derek',
+        title: 'Thế là tôi đã dựng nên công ty của mình và trở thành ông chủ',
+        author: 'Derek Sivers',
+        genre: 'creativity',
+        rating: 4.7,
+        mood: 'đang đóng gói đĩa CD và phục vụ khách hàng thật tận tâm',
+        summary: 'Câu chuyện khởi nghiệp ngược đời của CD Baby: bắt đầu nhỏ, giữ mọi thứ đơn giản và đặt khách hàng lên đầu.',
+        detail: 'Derek Sivers kể lại hành trình từ một nhạc sĩ vô tình bán đĩa hộ bạn bè cho tới khi xây dựng nên công ty triệu đô đầy tính người.',
+        spoiler: 'Ông bán CD Baby để sống cuộc đời tự do và tiếp tục làm những dự án mình thực sự yêu thích.',
+        remember: 'Ý tưởng chỉ là hệ số nhân; cách thực hiện mới là giá trị thật.',
+        color: '#64748b',
+        characters: [
+          { id: 'cd_bac', name: 'Đĩa CD Bạc', emoji: '💿', role: 'Thực tế, dí dỏm, ghét sự màu mè và mê sự tối giản hiệu quả.' }
+        ]
+      },
+      {
+        id: 'duongbang',
+        title: 'Trên đường băng',
+        author: 'Tony Buổi Sáng',
+        genre: 'memoir',
+        rating: 4.5,
+        mood: 'đang kiểm tra hộ chiếu và chuẩn bị cất cánh',
+        summary: 'Những câu chuyện hài hước nhưng sâu cay nhắc người trẻ rèn luyện thái độ, kiến thức và bản lĩnh.',
+        detail: 'Ba phần sách là ba chặng chuẩn bị hành trang trước khi bước vào thế giới rộng lớn.',
+        spoiler: 'Phi hư cấu — mỗi người tự lái chiếc máy bay của đời mình.',
+        remember: 'Đừng chỉ đứng nhìn đường băng; hãy rèn đủ nội lực để cất cánh.',
+        color: '#0ea5e9',
+        characters: [
+          { id: 'chuyenco', name: 'Chuyến Bay Số 01', emoji: '🛫', role: 'Hóm hỉnh, thẳng tính, hay nhắc chuyện tự lập và đọc sách.' }
+        ]
+      },
+      {
+        id: 'embe',
+        title: 'Những em bé đang lớn',
+        author: 'Làn',
+        genre: 'memoir',
+        rating: 4.6,
+        mood: 'đang nhâm nhi ly trà sữa và kể chuyện tuổi mới lớn',
+        summary: 'Góc nhìn dịu dàng về những bỡ ngỡ, vấp ngã và sự trưởng thành của những "đứa trẻ lớn xác".',
+        detail: 'Những câu chuyện đời thường khiến ta mỉm cười vì thấy bóng dáng chính mình trong đó.',
+        spoiler: 'Không có kết truyện — chúng ta ai cũng vẫn đang học cách lớn lên từng ngày.',
+        remember: 'Chậm một chút cũng chẳng sao, miễn là bạn vẫn đang đi về phía trước.',
+        color: '#fb7185',
+        characters: [
+          { id: 'embe_lon', name: 'Em Bé Lớn', emoji: '🧸', role: 'Đáng yêu, chân thật, hay tâm sự những nỗi lo rất đời thường.' }
+        ]
+      },
+      {
+        id: 'duthenao',
+        title: 'Dù thế nào cũng phải đi',
+        author: 'Đào Thu Hương',
+        genre: 'memoir',
+        rating: 4.5,
+        mood: 'đang buộc lại dây giày và ngắm bầu trời mới',
+        summary: 'Hành trình xê dịch giúp mở rộng tầm mắt và tìm lại sự kết nối với chính mình.',
+        detail: 'Ghi chép về những chuyến đi, con người và bài học chỉ nhận ra khi bước ra khỏi vùng an toàn.',
+        spoiler: 'Chuyến đi lớn nhất vẫn là hành trình hiểu về bản thân.',
+        remember: 'Thế giới rộng lớn luôn có cách chữa lành riêng nếu bạn chịu lên đường.',
+        color: '#14b8a6',
+        characters: [
+          { id: 'balo', name: 'Balo Hành Trình', emoji: '🎒', role: 'Lạc quan, mê khám phá, luôn sẵn sàng xách đồ lên đường.' }
+        ]
+      },
+      {
+        id: '5nam',
+        title: '5 năm cuối đời',
+        author: 'Hino Okio',
+        genre: 'memoir',
+        rating: 4.7,
+        mood: 'đang trân trọng từng khoảnh khắc bình dị hôm nay',
+        summary: 'Suy ngẫm chân thành và sâu sắc về thời gian, sức khỏe và điều thực sự quý giá nhất khi ta nhìn lại cuộc đời.',
+        detail: 'Cuốn sách nhắc ta sống trọn vẹn hơn ở hiện tại, nói lời yêu thương sớm hơn và bớt lo lắng vì những điều vụn vặt.',
+        spoiler: 'Không có kết truyện — điều quan trọng là bạn sẽ viết gì cho những năm tháng phía trước.',
+        remember: 'Sống trọn vẹn hôm nay là món quà đẹp nhất dành cho chính mình.',
+        color: '#475569',
+        characters: [
+          { id: 'ngonkhang', name: 'Chiếc Lá Mùa Thu', emoji: '🍂', role: 'Trầm lắng, dịu dàng, luôn nhắc mọi người biết ơn hiện tại.' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. QUẢN LÝ TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      key: 'halinvasach_gemini_key',
+      theme: 'halinvasach_theme',
+      likes: 'halinvasach_likes',
+      saved: 'halinvasach_saved',
+      comments: 'halinvasach_comments',
+      customBooks: 'halinvasach_custom_books',
+      extraChars: 'halinvasach_extra_chars',
+      bookDocs: 'halinvasach_book_docs',
+      userPosts: 'halinvasach_user_posts',
+      aiPosts: 'halinvasach_ai_posts',
+      quizAnswers: 'halinvasach_quiz_answers'
+    };
+
+    const loadJSON = (k, fallback) => {
+      try {
+        const raw = localStorage.getItem(k);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+
+    const saveJSON = (k, val) => {
+      try { localStorage.setItem(k, JSON.stringify(val)); } catch {}
+    };
+
+    const state = {
+      tab: 'feed',
+      genre: 'all',
+      charFilter: null,
+      search: '',
+      likes: loadJSON(STORAGE_KEYS.likes, {}),
+      saved: loadJSON(STORAGE_KEYS.saved, {}),
+      comments: loadJSON(STORAGE_KEYS.comments, {}),
+      customBooks: loadJSON(STORAGE_KEYS.customBooks, []),
+      extraChars: loadJSON(STORAGE_KEYS.extraChars, {}),
+      bookDocs: loadJSON(STORAGE_KEYS.bookDocs, {}),
+      userPosts: loadJSON(STORAGE_KEYS.userPosts, []),
+      aiPosts: loadJSON(STORAGE_KEYS.aiPosts, []),
+      quizAnswers: loadJSON(STORAGE_KEYS.quizAnswers, {}),
+      posts: [],
+      autoPostTimer: null,
+      activeMentionInput: null
+    };
+
+    function getAllBooks() {
+      return [...DEFAULT_BOOKS, ...state.customBooks].map(b => ({
+        ...b,
+        characters: [...(b.characters || []), ...(state.extraChars[b.id] || [])]
+      }));
+    }
+
+    function getBookById(id) {
+      return getAllBooks().find(b => b.id === id) || null;
+    }
+
+    function getAllCharacters() {
+      const list = [];
+      getAllBooks().forEach(b => {
+        (b.characters || []).forEach(c => {
+          list.push({ ...c, bookId: b.id, bookTitle: b.title });
+        });
+      });
+      return list;
+    }
+
+    // =========================================================================
+    // 3. TIỆN ÍCH GIAO DIỆN & MINH HỌA SVG
+    // =========================================================================
+    function escapeHTML(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function generateBookSVG(book) {
+      const bg = book.color || '#f43f5e';
+      const initial = (book.title || 'S').trim().charAt(0).toUpperCase();
+      return `
+        <svg viewBox="0 0 600 220" class="w-full h-auto block rounded-xl" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-${escapeHTML(book.id)}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${bg}" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.88"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="220" rx="16" fill="url(#g-${escapeHTML(book.id)})"/>
+          <circle cx="510" cy="40" r="95" fill="#ffffff" fill-opacity="0.08"/>
+          <circle cx="90" cy="200" r="110" fill="#ffffff" fill-opacity="0.06"/>
+          <g transform="translate(36, 46)">
+            <rect x="0" y="0" width="90" height="128" rx="10" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2"/>
+            <text x="45" y="76" text-anchor="middle" fill="#ffffff" font-size="48" font-weight="800" font-family="Inter, sans-serif">${escapeHTML(initial)}</text>
+          </g>
+          <text x="150" y="92" fill="#ffffff" font-size="22" font-weight="800" font-family="Inter, sans-serif">${escapeHTML(book.title.slice(0, 32))}${book.title.length > 32 ? '…' : ''}</text>
+          <text x="150" y="122" fill="#f8fafc" fill-opacity="0.85" font-size="14" font-weight="500" font-family="Inter, sans-serif">${escapeHTML(book.author)}</text>
+          <text x="150" y="156" fill="#fef08a" font-size="13" font-weight="600" font-family="Inter, sans-serif">★ ${Number(book.rating || 4.5).toFixed(1)} · halinvasach</text>
+        </svg>
+      `;
+    }
+
+    function formatCommentWithMentions(text) {
+      const escaped = escapeHTML(text);
+      return escaped.replace(/@([A-Za-zÀ-ỹ0-9_.\- ]{2,28})/g, (m) =>
+        `<span class="font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 px-1 rounded">${m}</span>`
+      );
+    }
+
+    // =========================================================================
+    // 4. KẾT NỐI GEMINI AI THẬT (GEMINI-FLASH-LATEST + THINKING BUDGET 0)
+    // =========================================================================
+    function getSavedGeminiKey() {
+      return (localStorage.getItem(STORAGE_KEYS.key) || '').trim();
+    }
+
+    function updateAiStatusUI() {
+      const hasKey = Boolean(getSavedGeminiKey());
+      const dot = document.getElementById('aiStatusDot');
+      const status = document.getElementById('aiSettingsStatus');
+      if (dot) {
+        dot.className = hasKey ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-400';
+      }
+      if (status) {
+        status.textContent = hasKey ? '✅ Đã lưu API key (đang bật AI thật)' : '⚠️ Chưa có API key — hãy dán key để dùng AI';
+        status.className = hasKey ? 'text-xs font-medium text-emerald-600 dark:text-emerald-400' : 'text-xs font-medium text-amber-600 dark:text-amber-400';
+      }
+    }
+
+    async function callGeminiJSON(systemPrompt, userPrompt, maxTokens = 260) {
+      const apiKey = getSavedGeminiKey();
+      if (!apiKey) {
+        throw new Error('NO_KEY');
+      }
+
+      const models = [
+        'gemini-2.0-flash',
+        'gemini-2.0-flash-lite',
+        'gemini-1.5-flash',
+        'gemini-flash-latest'
+      ];
+
+      let lastStatus = 'UNKNOWN';
+      // Thử tối đa 2 vòng; nghỉ ngắn giữa các lần để vượt qua lỗi quá tải 503 đột xuất
+      for (let attempt = 0; attempt < 2; attempt++) {
+        for (const model of models) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const generationConfig = {
+            responseMimeType: 'application/json',
+            temperature: 0.85,
+            maxOutputTokens: maxTokens
+          };
+          if (model === 'gemini-flash-latest') {
+            generationConfig.thinkingConfig = { thinkingBudget: 0 };
+          }
+
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+              generationConfig
+            })
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            return JSON.parse(raw);
+          }
+
+          lastStatus = res.status;
+          // Nếu quá tải (503), chạm giới hạn (429) hoặc không tìm thấy (404) thì nghỉ 800ms rồi thử model tiếp theo
+          if (![503, 429, 404].includes(res.status)) {
+            throw new Error(`HTTP_${lastStatus}`);
+          }
+          await new Promise(r => setTimeout(r, 800));
+        }
+        // Nếu cả vòng đều bận, nghỉ 1.5 giây rồi thử lại vòng 2
+        if (attempt === 0) {
+          await new Promise(r => setTimeout(r, 1500));
+        }
+      }
+
+      throw new Error(`HTTP_${lastStatus}`);
+    }
+
+    async function fetchCharacterReplies(post, userText) {
+      const book = getBookById(post.bookId);
+      const bookDocs = book ? (state.bookDocs[book.id] || {}) : {};
+      const allChars = getAllCharacters();
+
+      // Ưu tiên nhân vật được @tag
+      const tagged = allChars.filter(c => userText.toLowerCase().includes('@' + c.name.toLowerCase()));
+      const pool = book && book.characters?.length
+        ? [...tagged, ...book.characters.filter(c => !tagged.some(t => t.id === c.id))]
+        : [...tagged, ...allChars];
+
+      const charDesc = pool.slice(0, 6).map(c => `- ${c.name} (${c.emoji}): ${c.role}`).join('\n');
+      const contextSnippet = [
+        book ? `Sách: ${book.title} (${book.author}). ${book.summary}` : '',
+        bookDocs.notes ? `Ghi chú cốt truyện: ${bookDocs.notes.slice(0, 400)}` : '',
+        `Bài đăng: "${post.body || post.summary || ''}"`
+      ].filter(Boolean).join('\n');
+
+      const systemPrompt = `Bạn đóng vai 1-2 nhân vật sách trả lời bình luận người dùng.
+QUY TẮC:
+- Trả về JSON đúng dạng: [{"name":"Tên nhân vật","emoji":"😀","text":"Lời thoại"}]
+- Mỗi câu dưới 40 từ, tự nhiên, dí dỏm, đúng tính cách. Nếu người dùng buồn thì chuyển sang giọng ấm áp.
+- Không khuyên mua bán cổ phiếu, không tư vấn y tế.
+- Nếu người dùng nhớ sai chi tiết, sửa nhẹ nhàng.
+Danh sách nhân vật có thể dùng:
+${charDesc}`;
+
+      const parsed = await callGeminiJSON(systemPrompt, `${contextSnippet}\nBình luận của bạn đọc: "${userText}"`, 220);
+      return Array.isArray(parsed) ? parsed.slice(0, 2) : [];
+    }
+
+    async function callAiForNewPost() {
+      const books = getAllBooks();
+      const book = books[Math.floor(Math.random() * books.length)];
+      const char = (book.characters && book.characters.length)
+        ? book.characters[Math.floor(Math.random() * book.characters.length)]
+        : { name: book.title, emoji: '📖', role: 'Cuốn sách dí dỏm' };
+
+      const systemPrompt = `Bạn đóng vai nhân vật "${char.name}" (${char.role}) từ sách "${book.title}".
+Hãy viết 1 bài đăng ngắn kiểu mạng xã hội (dưới 45 từ), vui nhộn, đúng tính cách.
+Trả về JSON: {"mood":"đang ...","text":"nội dung bài đăng"}`;
+
+      const parsed = await callGeminiJSON(systemPrompt, 'Hãy đăng một status mới thật đáng yêu và ngắn gọn.', 160);
+      if (!parsed || !parsed.text) throw new Error('BAD_JSON');
+
+      const newPost = {
+        id: 'ai-' + Date.now(),
+        type: 'character',
+        bookId: book.id,
+        authorName: char.name,
+        authorEmoji: char.emoji,
+        mood: parsed.mood || 'vừa đăng một status mới',
+        body: parsed.text,
+        gradient: POST_GRADIENTS[Math.floor(Math.random() * POST_GRADIENTS.length)],
+        createdAt: Date.now()
+      };
+      state.aiPosts.unshift(newPost);
+      saveJSON(STORAGE_KEYS.aiPosts, state.aiPosts);
+      buildPosts();
+      renderCurrentView();
+      showToast(`✨ ${char.name} vừa đăng bài mới!`);
+    }
+
+    async function suggestCharactersWithAI(book) {
+      const docNotes = (state.bookDocs[book.id]?.notes || '').slice(0, 400);
+      const existingNames = (book.characters || []).map(c => c.name).join(', ');
+      const systemPrompt = `Gợi ý 3 nhân vật nổi bật CÒN THIẾU trong cuốn sách "${book.title}" của ${book.author} (đã có: ${existingNames}).
+Nếu sách không có nhân vật hư cấu, hãy gợi ý nhân vật vui tượng trưng từ ý tưởng trong sách (không đóng giả tác giả thật).
+Trả về JSON mảng: [{"name":"Tên","emoji":"😀","role":"tính cách 1 câu ngắn"}]`;
+
+      const parsed = await callGeminiJSON(systemPrompt, `Tóm tắt thêm: ${book.summary}. ${docNotes}`, 260);
+      return Array.isArray(parsed) ? parsed.slice(0, 4) : [];
+    }
+
+    // =========================================================================
+    // 5. XÂY DỰNG BÀI ĐĂNG TRÊN BẢNG TIN
+    // =========================================================================
+    function buildPosts() {
+      const posts = [];
+
+      // Bài do người dùng đăng & bài AI tạo mới
+      state.userPosts.forEach(p => posts.push(p));
+      state.aiPosts.forEach(p => posts.push(p));
+
+      // Bài chính của từng cuốn sách + 1 bài nhân vật + 1 vài câu đố
+      getAllBooks().forEach((book, idx) => {
+        posts.push({
+          id: `book-${book.id}`,
+          type: 'book',
+          bookId: book.id,
+          authorName: book.title,
+          authorEmoji: '📖',
+          mood: book.mood || 'đang chờ bạn lật mở trang mới',
+          body: book.summary,
+          detail: book.detail || book.summary,
+          spoiler: book.spoiler || '',
+          remember: book.remember || ''
+        });
+
+        if (book.characters && book.characters.length) {
+          const ch = book.characters[0];
+          posts.push({
+            id: `char-${book.id}`,
+            type: 'character',
+            bookId: book.id,
+            authorName: ch.name,
+            authorEmoji: ch.emoji,
+            mood: `đang tâm sự từ "${book.title}"`,
+            body: `"${book.remember || book.summary}"`,
+            gradient: POST_GRADIENTS[idx % POST_GRADIENTS.length]
+          });
+        }
+      });
+
+      // Xen 2 câu đố trắc nghiệm vui
+      posts.splice(3, 0, {
+        id: 'quiz-1',
+        type: 'quiz',
+        bookId: 'hoangtube',
+        question: 'Trong "Hoàng tử bé", điều gì làm nên sự đặc biệt của bông hoa hồng?',
+        options: [
+          'Nó biết nói tiếng Pháp rất giỏi',
+          'Thời gian Hoàng tử bé đã dành để chăm sóc nó',
+          'Nó là bông hoa đắt nhất hành tinh B-612'
+        ],
+        correct: 1,
+        explain: 'Cáo nhỏ đã dặn: chính thời gian bạn bỏ ra cho bông hoa hồng của mình khiến nó trở nên quan trọng!'
+      });
+
+      posts.splice(9, 0, {
+        id: 'quiz-2',
+        type: 'quiz',
+        bookId: 'hp',
+        question: 'Ai là người luôn nhắc nhẹ cả nhóm mỗi khi ai đó quên chi tiết trong thư viện Hogwarts?',
+        options: ['Ron Weasley', 'Hermione Granger', 'Đội trưởng Thorne'],
+        correct: 1,
+        explain: 'Chính xác là Hermione Granger — "bách khoa toàn thư sống" của bộ ba!'
+      });
+
+      state.posts = posts;
+    }
+
+    function shufflePosts() {
+      const fixed = state.posts.filter(p => p.type === 'user' || p.id.startsWith('ai-'));
+      const rest = state.posts.filter(p => p.type !== 'user' && !p.id.startsWith('ai-'));
+      for (let i = rest.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [rest[i], rest[j]] = [rest[j], rest[i]];
+      }
+      state.posts = [...fixed, ...rest];
+      renderCurrentView();
+      showToast('🔀 Đã trộn bài mới trên bảng tin!');
+    }
+
+    // =========================================================================
+    // 6. HIỂN THỊ GIAO DIỆN
+    // =========================================================================
+    function renderGenres() {
+      const el = document.getElementById('genreList');
+      el.innerHTML = GENRES.map(g => {
+        const active = state.genre === g.id && !state.charFilter;
+        return `
+          <button data-genre="${g.id}" class="genre-btn flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition ${active ? 'bg-rose-500 text-white shadow-sm' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'}">
+            <span>${g.emoji}</span>
+            <span>${g.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      el.querySelectorAll('.genre-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.genre = btn.dataset.genre;
+          state.charFilter = null;
+          state.tab = 'feed';
+          renderCurrentView();
+        });
+      });
+
+      // Cập nhật dropdown thể loại trong modal Thêm sách
+      const sel = document.getElementById('newBookGenre');
+      if (sel) {
+        sel.innerHTML = GENRES.filter(g => g.id !== 'all').map(g => `<option value="${g.id}">${g.emoji} ${g.name}</option>`).join('');
+      }
+    }
+
+    function renderStories() {
+      const el = document.getElementById('storiesRow');
+      el.innerHTML = GENRES.filter(g => g.id !== 'all').map(g => `
+        <button data-story-genre="${g.id}" class="story-btn flex flex-col items-center gap-1.5 shrink-0 w-20 group">
+          <div class="w-16 h-16 rounded-full p-[3px] bg-gradient-to-tr ${g.color} group-hover:scale-105 transition">
+            <div class="w-full h-full rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-2xl">${g.emoji}</div>
+          </div>
+          <span class="text-[11px] font-semibold text-center leading-tight line-clamp-2 text-slate-700 dark:text-slate-300">${g.name}</span>
+        </button>
+      `).join('');
+
+      el.querySelectorAll('.story-btn').forEach(btn => {
+        btn.addEventListener('click', () => openStoryModal(btn.dataset.storyGenre));
+      });
+    }
+
+    function renderRightSidebar() {
+      const books = getAllBooks();
+      const top = [...books].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 5);
+      document.getElementById('topRatedList').innerHTML = top.map(b => `
+        <button data-open-book="${b.id}" class="w-full text-left flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <div class="min-w-0">
+            <p class="text-xs font-bold truncate">${escapeHTML(b.title)}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHTML(b.author)}</p>
+          </div>
+          <span class="text-xs font-bold text-amber-600 dark:text-amber-400 shrink-0">★ ${Number(b.rating || 4.5).toFixed(1)}</span>
+        </button>
+      `).join('');
+
+      const chars = getAllCharacters();
+      document.getElementById('charactersList').innerHTML = chars.map(c => {
+        const active = state.charFilter === c.name;
+        return `
+          <button data-char="${escapeHTML(c.name)}" class="char-filter-btn px-2.5 py-1 rounded-full text-xs font-medium border transition ${active ? 'bg-rose-500 text-white border-rose-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-rose-400'}">
+            ${c.emoji} ${escapeHTML(c.name)}
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-open-book]').forEach(btn => {
+        btn.addEventListener('click', () => openBookModal(btn.dataset.openBook));
+      });
+      document.querySelectorAll('.char-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.char;
+          state.charFilter = state.charFilter === name ? null : name;
+          state.tab = 'feed';
+          renderCurrentView();
+        });
+      });
+    }
+
+    function renderPostCard(post) {
+      const book = post.bookId ? getBookById(post.bookId) : null;
+      const liked = Boolean(state.likes[post.id]);
+      const saved = Boolean(state.saved[post.id]);
+      const comments = state.comments[post.id] || [];
+
+      if (post.type === 'quiz') {
+        const chosen = state.quizAnswers[post.id];
+        return `
+          <article class="card-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">🎯 Câu đố ôn sách</span>
+              ${book ? `<button data-open-book="${book.id}" class="text-xs font-semibold text-rose-500 hover:underline">${escapeHTML(book.title)}</button>` : ''}
+            </div>
+            <p class="font-bold text-sm sm:text-base">${escapeHTML(post.question)}</p>
+            <div class="space-y-2">
+              ${post.options.map((opt, i) => {
+                let cls = 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-rose-400';
+                if (chosen !== undefined) {
+                  if (i === post.correct) cls = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-semibold';
+                  else if (i === chosen) cls = 'bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-700 dark:text-rose-300';
+                }
+                return `<button data-quiz="${post.id}" data-opt="${i}" class="quiz-opt w-full text-left px-3.5 py-2.5 rounded-xl border text-sm transition ${cls}">${escapeHTML(opt)}</button>`;
+              }).join('')}
+            </div>
+            ${chosen !== undefined ? `<p class="text-xs leading-relaxed bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl text-slate-600 dark:text-slate-300">💡 ${escapeHTML(post.explain)}</p>` : ''}
+          </article>
+        `;
+      }
+
+      const bodyHTML = post.type === 'character'
+        ? `<div class="rounded-2xl p-6 text-center text-white font-bold text-base sm:text-lg leading-relaxed bg-gradient-to-br ${post.gradient || 'from-rose-500 to-amber-500'} shadow-sm">${escapeHTML(post.body)}</div>`
+        : post.type === 'book'
+          ? `
+            <p class="text-sm leading-relaxed">${escapeHTML(post.body)}</p>
+            <button data-open-book="${book.id}" class="block w-full hover:opacity-95 transition">${generateBookSVG(book)}</button>
+            <details class="bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3.5 py-2.5 text-sm">
+              <summary class="cursor-pointer font-semibold text-rose-600 dark:text-rose-400 select-none">Xem thêm & cảm nhận</summary>
+              <div class="mt-2 space-y-2 text-slate-700 dark:text-slate-300 text-xs leading-relaxed">
+                <p>${escapeHTML(post.detail || '')}</p>
+                ${post.spoiler ? `<p class="bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-lg border border-amber-200/70 dark:border-amber-800/50"><strong>⚠️ Tiết lộ kết truyện:</strong> ${escapeHTML(post.spoiler)}</p>` : ''}
+              </div>
+            </details>
+            ${post.remember ? `<p class="text-xs font-medium bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 px-3 py-2 rounded-xl"><strong>Nhớ một điều:</strong> ${escapeHTML(post.remember)}</p>` : ''}
+          `
+          : `<p class="text-sm sm:text-base leading-relaxed whitespace-pre-line">${escapeHTML(post.body)}</p>`;
+
+      return `
+        <article class="card-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
+          <!-- Header -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-100 to-amber-100 dark:from-slate-800 dark:to-slate-700 flex items-center justify-center text-xl shrink-0">${post.authorEmoji || '📖'}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${book && post.type === 'book'
+                    ? `<button data-open-book="${book.id}" class="font-bold text-sm hover:text-rose-500 transition text-left">${escapeHTML(post.authorName)}</button>`
+                    : `<span class="font-bold text-sm">${escapeHTML(post.authorName)}</span>`}
+                  ${post.type === 'character' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Nhân vật · lời kể vui</span>` : ''}
+                  ${post.type === 'user' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300">Bài của bạn</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHTML(post.mood || '')}</p>
+              </div>
+            </div>
+            ${book && post.type !== 'book' ? `<button data-open-book="${book.id}" class="text-[11px] font-semibold text-rose-500 hover:underline shrink-0 max-w-[140px] truncate">${escapeHTML(book.title)}</button>` : ''}
+          </div>
+
+          <!-- Nội dung chính -->
+          ${bodyHTML}
+
+          <!-- Thanh tương tác -->
+          <div class="flex items-center gap-4 pt-1 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold">
+            <button data-like="${post.id}" class="like-btn flex items-center gap-1.5 py-1.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition ${liked ? 'text-rose-500' : 'text-slate-600 dark:text-slate-400'}">
+              <span>${liked ? '❤️' : '🤍'}</span>
+              <span>${liked ? 'Đã thích' : 'Thích'}</span>
+            </button>
+            <button data-save="${post.id}" class="save-btn flex items-center gap-1.5 py-1.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition ${saved ? 'text-amber-500' : 'text-slate-600 dark:text-slate-400'}">
+              <span>${saved ? '🔖' : '📑'}</span>
+              <span>${saved ? 'Đã lưu' : 'Lưu'}</span>
+            </button>
+          </div>
+
+          <!-- Khu vực bình luận -->
+          <div class="space-y-2" id="comments-${post.id}">
+            ${comments.map((c, idx) => `
+              <div class="flex items-start gap-2 text-xs">
+                <div class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">${c.emoji || '😊'}</div>
+                <div class="flex-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl px-3 py-2 min-w-0">
+                  <div class="flex items-center justify-between gap-2 mb-0.5">
+                    <span class="font-bold">${escapeHTML(c.author)}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                      ${c.isAI ? `<button data-reply-to="${escapeHTML(c.author)}" data-post="${post.id}" class="reply-char-btn text-[11px] font-semibold text-rose-500 hover:underline">Trả lời</button>` : ''}
+                      <button data-del-comment="${post.id}" data-idx="${idx}" class="del-comment-btn text-[11px] text-slate-400 hover:text-rose-500">Xóa</button>
+                    </div>
+                  </div>
+                  <p class="leading-relaxed ${c.isError ? 'italic text-rose-500' : 'text-slate-700 dark:text-slate-200'}">${formatCommentWithMentions(c.text)}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Ô nhập bình luận có hỗ trợ @tag -->
+          <form data-comment-form="${post.id}" class="comment-form flex items-center gap-2 pt-1">
+            <input type="text" data-mention-input="${post.id}" placeholder="Viết bình luận (gõ @ để tag nhân vật)..." class="mention-input flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-full bg-slate-100 dark:bg-slate-800 outline-none focus:ring-2 focus:ring-rose-400 min-w-0" />
+            <button type="submit" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shrink-0 transition">Gửi</button>
+          </form>
+        </article>
+      `;
+    }
+
+    function bindPostEvents(container) {
+      container.querySelectorAll('[data-open-book]').forEach(btn => {
+        btn.addEventListener('click', () => openBookModal(btn.dataset.openBook));
+      });
+      container.querySelectorAll('.like-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.like;
+          state.likes[id] = !state.likes[id];
+          saveJSON(STORAGE_KEYS.likes, state.likes);
+          renderCurrentView();
+        });
+      });
+      container.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.save;
+          state.saved[id] = !state.saved[id];
+          saveJSON(STORAGE_KEYS.saved, state.saved);
+          renderCurrentView();
+          showToast(state.saved[id] ? '🔖 Đã lưu vào mục Đã lưu' : 'Đã bỏ lưu');
+        });
+      });
+      container.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.quiz;
+          state.quizAnswers[qid] = Number(btn.dataset.opt);
+          saveJSON(STORAGE_KEYS.quizAnswers, state.quizAnswers);
+          renderCurrentView();
+        });
+      });
+      container.querySelectorAll('.del-comment-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pid = btn.dataset.delComment;
+          const idx = Number(btn.dataset.idx);
+          if (state.comments[pid]) {
+            state.comments[pid].splice(idx, 1);
+            saveJSON(STORAGE_KEYS.comments, state.comments);
+            renderCurrentView();
+          }
+        });
+      });
+      container.querySelectorAll('.reply-char-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = container.querySelector(`[data-mention-input="${btn.dataset.post}"]`);
+          if (input) {
+            input.value = `@${btn.dataset.replyTo} `;
+            input.focus();
+          }
+        });
+      });
+      container.querySelectorAll('.mention-input').forEach(input => {
+        input.addEventListener('input', () => handleMentionTyping(input));
+      });
+      container.querySelectorAll('.comment-form').forEach(form => {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const postId = form.dataset.commentForm;
+          const input = form.querySelector('input');
+          const text = input.value.trim();
+          if (!text) return;
+          input.value = '';
+          hideMentionMenu();
+
+          if (!state.comments[postId]) state.comments[postId] = [];
+          state.comments[postId].push({ author: 'Bạn', emoji: '😊', text, isAI: false });
+          saveJSON(STORAGE_KEYS.comments, state.comments);
+          renderCurrentView();
+
+          const post = state.posts.find(p => p.id === postId);
+          if (post) await triggerAiCommentReplies(post, text);
+        });
+      });
+    }
+
+    async function triggerAiCommentReplies(post, userText) {
+      const box = document.getElementById(`comments-${post.id}`);
+      const typingId = `typing-${post.id}`;
+      if (box) {
+        const div = document.createElement('div');
+        div.id = typingId;
+        div.className = 'text-xs italic text-slate-400 pl-9';
+        div.textContent = 'Nhân vật đang viết...';
+        box.appendChild(div);
+      }
+
+      try {
+        const replies = await fetchCharacterReplies(post, userText);
+        if (!replies.length) throw new Error('EMPTY');
+        replies.forEach(r => {
+          state.comments[post.id].push({
+            author: r.name || 'Nhân vật',
+            emoji: r.emoji || '✨',
+            text: r.text,
+            isAI: true
+          });
+        });
+      } catch (err) {
+        const msg = err.message === 'NO_KEY'
+          ? 'Bạn chưa nhập Gemini API key. Bấm nút ⚙️ AI ở góc trên bên phải để dán key nhé!'
+          : `Chưa kết nối được với AI (${err.message}). Bạn kiểm tra lại API key hoặc thử lại sau nhé!`;
+        state.comments[post.id].push({
+          author: 'Hệ thống',
+          emoji: '⚠️',
+          text: msg,
+          isAI: false,
+          isError: true
+        });
+      } finally {
+        document.getElementById(typingId)?.remove();
+        saveJSON(STORAGE_KEYS.comments, state.comments);
+        renderCurrentView();
+      }
+    }
+
+    function renderCurrentView() {
+      // Cập nhật nút tab & số đếm
+      const books = getAllBooks();
+      document.getElementById('shelfCount').textContent = books.length;
+      const savedIds = Object.keys(state.saved).filter(id => state.saved[id]);
+      document.getElementById('savedCount').textContent = savedIds.length;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.tab;
+        btn.className = `tab-btn px-4 py-1.5 rounded-full text-sm font-semibold transition whitespace-nowrap ${active ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+      });
+
+      document.getElementById('feedView').classList.toggle('hidden', state.tab !== 'feed');
+      document.getElementById('shelfView').classList.toggle('hidden', state.tab !== 'shelf');
+      document.getElementById('savedView').classList.toggle('hidden', state.tab !== 'saved');
+
+      // Dropdown chọn sách khi user tự đăng bài
+      const postBookSel = document.getElementById('userPostBookSelect');
+      if (postBookSel) {
+        const prev = postBookSel.value;
+        postBookSel.innerHTML = '<option value="">Tất cả nhân vật (ngẫu nhiên)</option>' +
+          books.map(b => `<option value="${b.id}">${escapeHTML(b.title)}</option>`).join('');
+        postBookSel.value = prev;
+      }
+
+      renderGenres();
+      renderRightSidebar();
+
+      if (state.tab === 'feed') {
+        const bar = document.getElementById('activeFilterBar');
+        const filterText = document.getElementById('activeFilterText');
+        const q = state.search.trim().toLowerCase();
+
+        const filtered = state.posts.filter(p => {
+          const b = p.bookId ? getBookById(p.bookId) : null;
+          if (state.genre !== 'all' && b && b.genre !== state.genre) return false;
+          if (state.charFilter) {
+            const matchesAuthor = p.authorName === state.charFilter;
+            const matchesBook = b && (b.characters || []).some(c => c.name === state.charFilter);
+            if (!matchesAuthor && !matchesBook) return false;
+          }
+          if (q) {
+            const hay = `${p.authorName || ''} ${p.body || ''} ${p.question || ''} ${b ? b.title + ' ' + b.author : ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (state.charFilter || q) {
+          bar.classList.remove('hidden');
+          filterText.textContent = state.charFilter
+            ? `Đang lọc theo nhân vật: ${state.charFilter}`
+            : `Đang tìm kiếm: "${state.search}"`;
+        } else {
+          bar.classList.add('hidden');
+        }
+
+        const feedEl = document.getElementById('feedContainer');
+        feedEl.innerHTML = filtered.length
+          ? filtered.map(renderPostCard).join('')
+          : `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500">Không tìm thấy bài viết phù hợp.</div>`;
+        bindPostEvents(feedEl);
+      }
+
+      if (state.tab === 'shelf') {
+        const grid = document.getElementById('shelfGrid');
+        grid.innerHTML = books.map(b => `
+          <button data-open-book="${b.id}" class="text-left bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm hover:border-rose-400 transition space-y-2.5 flex flex-col">
+            ${generateBookSVG(b)}
+            <div class="space-y-1 flex-1">
+              <h3 class="font-bold text-sm line-clamp-2">${escapeHTML(b.title)}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(b.author)}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHTML(b.summary)}</p>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-semibold pt-1">
+              <span class="text-amber-600 dark:text-amber-400">★ ${Number(b.rating || 4.5).toFixed(1)}</span>
+              <span class="text-rose-500">${(b.characters || []).length} nhân vật</span>
+            </div>
+          </button>
+        `).join('');
+        grid.querySelectorAll('[data-open-book]').forEach(btn => {
+          btn.addEventListener('click', () => openBookModal(btn.dataset.openBook));
+        });
+      }
+
+      if (state.tab === 'saved') {
+        const savedPosts = state.posts.filter(p => state.saved[p.id]);
+        const container = document.getElementById('savedContainer');
+        container.innerHTML = savedPosts.length
+          ? savedPosts.map(renderPostCard).join('')
+          : `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500">Bạn chưa lưu bài viết nào. Bấm 📑 Lưu trên bảng tin nhé!</div>`;
+        bindPostEvents(container);
+      }
+    }
+
+    // =========================================================================
+    // 7. MODALS: CHI TIẾT SÁCH, TƯ LIỆU, AI GỢI Ý NHÂN VẬT & STORY
+    // =========================================================================
+    function openBookModal(bookId) {
+      const book = getBookById(bookId);
+      if (!book) return;
+      const doc = state.bookDocs[bookId] || { files: [], notes: '' };
+      const modal = document.getElementById('bookModal');
+      const content = document.getElementById('bookModalContent');
+
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold">${escapeHTML(book.title)}</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(book.author)} · ★ ${Number(book.rating || 4.5).toFixed(1)}</p>
+          </div>
+          <button id="closeBookModalBtn" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0">✕</button>
+        </div>
+
+        ${generateBookSVG(book)}
+
+        <div class="space-y-2 text-sm">
+          <p>${escapeHTML(book.detail || book.summary)}</p>
+          ${book.remember ? `<p class="bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 p-3 rounded-xl text-xs font-medium"><strong>Nhớ một điều:</strong> ${escapeHTML(book.remember)}</p>` : ''}
+        </div>
+
+        <!-- Nhân vật & AI gợi ý -->
+        <div class="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">🎭 Nhân vật (${book.characters.length})</h3>
+            <button id="aiSuggestCharsBtn" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 hover:bg-amber-200 transition">✨ AI gợi ý nhân vật thiếu</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${book.characters.map(c => `
+              <div class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+                <span class="text-lg shrink-0">${c.emoji}</span>
+                <div>
+                  <p class="font-bold">${escapeHTML(c.name)}</p>
+                  <p class="text-slate-500 dark:text-slate-400">${escapeHTML(c.role)}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div id="aiSuggestResult" class="hidden space-y-2"></div>
+
+          <form id="addCharForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1">
+            <input id="newCharEmoji" type="text" placeholder="Emoji (vd: 🦉)" class="px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+            <input id="newCharName" type="text" required placeholder="Tên nhân vật *" class="px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+            <input id="newCharRole" type="text" required placeholder="Tính cách ngắn gọn *" class="px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 outline-none" />
+            <button type="submit" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white">+ Thêm</button>
+          </form>
+        </div>
+
+        <!-- Tư liệu sách (PDF / EPUB / AZW3 / TXT) -->
+        <div class="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <h3 class="text-sm font-bold">📎 Tư liệu sách (PDF / EPUB / AZW3 / TXT)</h3>
+          <input id="bookDocFileInput" type="file" accept=".pdf,.epub,.azw3,.txt,.md" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-slate-200 dark:file:bg-slate-700 file:font-semibold cursor-pointer" />
+          ${doc.files.length ? `<div class="flex flex-wrap gap-1.5">${doc.files.map((f, i) => `<span class="inline-flex items-center gap-1.5 text-[11px] bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">📄 ${escapeHTML(f)} <button data-del-doc="${i}" class="text-rose-500 font-bold">×</button></span>`).join('')}</div>` : ''}
+          <textarea id="bookDocNotes" rows="3" placeholder="Dán tóm tắt cốt truyện hoặc trích đoạn để AI hiểu sâu hơn về sách..." class="w-full px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 outline-none resize-none">${escapeHTML(doc.notes || '')}</textarea>
+          <button id="saveBookDocNotesBtn" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900">Lưu ghi chú tư liệu</button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+
+      document.getElementById('closeBookModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+
+      document.getElementById('addCharForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ch = {
+          id: 'c-' + Date.now(),
+          emoji: document.getElementById('newCharEmoji').value.trim() || '🎭',
+          name: document.getElementById('newCharName').value.trim(),
+          role: document.getElementById('newCharRole').value.trim()
+        };
+        if (!state.extraChars[bookId]) state.extraChars[bookId] = [];
+        state.extraChars[bookId].push(ch);
+        saveJSON(STORAGE_KEYS.extraChars, state.extraChars);
+        buildPosts();
+        renderCurrentView();
+        openBookModal(bookId);
+        showToast(`✅ Đã thêm nhân vật ${ch.name}!`);
+      });
+
+      document.getElementById('aiSuggestCharsBtn').addEventListener('click', async () => {
+        const resEl = document.getElementById('aiSuggestResult');
+        resEl.classList.remove('hidden');
+        resEl.innerHTML = `<p class="text-xs italic text-slate-400">Đang nhờ AI kiểm tra nhân vật còn thiếu...</p>`;
+        try {
+          const suggested = await suggestCharactersWithAI(book);
+          if (!suggested.length) {
+            resEl.innerHTML = `<p class="text-xs text-slate-500">Không tìm thấy gợi ý mới.</p>`;
+            return;
+          }
+          const renderSuggested = () => {
+            const addedCount = suggested.filter(s => s._added).length;
+            const remaining = suggested.filter(s => !s._added);
+            resEl.innerHTML = `
+              ${remaining.length > 1 ? `
+                <div class="flex items-center justify-between gap-2 pb-1">
+                  <span class="text-[11px] font-semibold text-amber-800 dark:text-amber-300">Gợi ý ${suggested.length} nhân vật (${addedCount} đã thêm)</span>
+                  <button id="acceptAllCharsBtn" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">+ Thêm tất cả (${remaining.length})</button>
+                </div>
+              ` : ''}
+              ${suggested.map((s, i) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs ${s._added ? 'opacity-60' : ''}">
+                  <div><span class="mr-1">${s.emoji}</span><strong>${escapeHTML(s.name)}</strong> — ${escapeHTML(s.role)}</div>
+                  ${s._added
+                    ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-semibold shrink-0">✓ Đã thêm</span>`
+                    : `<button data-accept-char="${i}" class="px-2.5 py-1 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-semibold shrink-0 transition">+ Thêm</button>`}
+                </div>
+              `).join('')}
+            `;
+
+            const addOne = (s) => {
+              if (s._added) return;
+              if (!state.extraChars[bookId]) state.extraChars[bookId] = [];
+              state.extraChars[bookId].push({ id: 'ai-c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), emoji: s.emoji, name: s.name, role: s.role });
+              s._added = true;
+            };
+
+            const acceptAllBtn = resEl.querySelector('#acceptAllCharsBtn');
+            if (acceptAllBtn) {
+              acceptAllBtn.addEventListener('click', () => {
+                remaining.forEach(addOne);
+                saveJSON(STORAGE_KEYS.extraChars, state.extraChars);
+                buildPosts();
+                renderCurrentView();
+                renderSuggested();
+                showToast(`✨ Đã thêm ${remaining.length} nhân vật mới!`);
+              });
+            }
+
+            resEl.querySelectorAll('[data-accept-char]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const s = suggested[Number(btn.dataset.acceptChar)];
+                addOne(s);
+                saveJSON(STORAGE_KEYS.extraChars, state.extraChars);
+                buildPosts();
+                renderCurrentView();
+                renderSuggested();
+                showToast(`✨ Đã thêm ${s.name}!`);
+              });
+            });
+          };
+          renderSuggested();
+        } catch (err) {
+          resEl.innerHTML = `<p class="text-xs text-rose-500">${err.message === 'NO_KEY' ? 'Hãy dán Gemini API key ở nút ⚙️ AI trước nhé!' : 'Không kết nối được AI: ' + err.message}</p>`;
+        }
+      });
+
+      document.getElementById('bookDocFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!state.bookDocs[bookId]) state.bookDocs[bookId] = { files: [], notes: '' };
+        state.bookDocs[bookId].files.push(file.name);
+        if (/\.(txt|md)$/i.test(file.name)) {
+          try {
+            const text = await file.text();
+            state.bookDocs[bookId].notes = (state.bookDocs[bookId].notes + '\n' + text.slice(0, 1200)).trim();
+          } catch {}
+        }
+        saveJSON(STORAGE_KEYS.bookDocs, state.bookDocs);
+        openBookModal(bookId);
+        showToast(`📎 Đã đính kèm "${file.name}"`);
+      });
+
+      content.querySelectorAll('[data-del-doc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bookDocs[bookId].files.splice(Number(btn.dataset.delDoc), 1);
+          saveJSON(STORAGE_KEYS.bookDocs, state.bookDocs);
+          openBookModal(bookId);
+        });
+      });
+
+      document.getElementById('saveBookDocNotesBtn').addEventListener('click', () => {
+        if (!state.bookDocs[bookId]) state.bookDocs[bookId] = { files: [], notes: '' };
+        state.bookDocs[bookId].notes = document.getElementById('bookDocNotes').value.trim();
+        saveJSON(STORAGE_KEYS.bookDocs, state.bookDocs);
+        showToast('💾 Đã lưu ghi chú tư liệu sách!');
+      });
+    }
+
+    function openStoryModal(genreId) {
+      const genre = GENRES.find(g => g.id === genreId);
+      const books = getAllBooks().filter(b => b.genre === genreId);
+      if (!genre || !books.length) return;
+      let idx = 0;
+
+      const modal = document.getElementById('storyModal');
+      const box = document.getElementById('storyModalContent');
+
+      const render = () => {
+        const b = books[idx];
+        box.innerHTML = `
+          <div class="p-6 text-white bg-gradient-to-br ${genre.color} min-h-[380px] flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">${genre.emoji}</span>
+                <span class="font-bold text-sm">${genre.name} (${idx + 1}/${books.length})</span>
+              </div>
+              <button id="closeStoryBtn" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center">✕</button>
+            </div>
+            <div class="space-y-3 my-6">
+              <p class="text-xs uppercase tracking-wider font-bold text-white/80">${escapeHTML(b.author)}</p>
+              <h3 class="text-2xl font-extrabold leading-tight">${escapeHTML(b.title)}</h3>
+              <p class="text-base font-medium leading-relaxed text-white/95">"${escapeHTML(b.remember || b.summary)}"</p>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <button id="prevStoryBtn" class="px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 text-sm font-semibold">Trước</button>
+              <button id="nextStoryBtn" class="px-4 py-2 rounded-full bg-white text-slate-900 hover:bg-white/90 text-sm font-semibold">${idx < books.length - 1 ? 'Tiếp →' : 'Đóng'}</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('closeStoryBtn').addEventListener('click', () => modal.classList.add('hidden'));
+        document.getElementById('prevStoryBtn').addEventListener('click', () => {
+          idx = (idx - 1 + books.length) % books.length;
+          render();
+        });
+        document.getElementById('nextStoryBtn').addEventListener('click', () => {
+          if (idx < books.length - 1) { idx++; render(); }
+          else modal.classList.add('hidden');
+        });
+      };
+
+      modal.classList.remove('hidden');
+      render();
+    }
+
+    // =========================================================================
+    // 8. MENU @TAG NHÂN VẬT
+    // =========================================================================
+    function handleMentionTyping(input) {
+      const val = input.value;
+      const pos = input.selectionStart || val.length;
+      const match = val.slice(0, pos).match(/@([A-Za-zÀ-ỹ0-9_.\- ]*)$/);
+      if (!match) {
+        hideMentionMenu();
+        return;
+      }
+      const query = match[1].toLowerCase();
+      const hits = getAllCharacters().filter(c => c.name.toLowerCase().includes(query)).slice(0, 8);
+      if (!hits.length) {
+        hideMentionMenu();
+        return;
+      }
+      state.activeMentionInput = input;
+      const menu = document.getElementById('mentionMenu');
+      const rect = input.getBoundingClientRect();
+      menu.style.left = `${Math.min(rect.left, window.innerWidth - 270)}px`;
+      menu.style.top = `${Math.max(10, rect.top - 180)}px`;
+      menu.innerHTML = hits.map(c => `
+        <button type="button" data-pick-char="${escapeHTML(c.name)}" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-slate-800 flex items-center gap-2 text-xs">
+          <span class="text-base">${c.emoji}</span>
+          <div class="min-w-0">
+            <p class="font-bold truncate">${escapeHTML(c.name)}</p>
+            <p class="text-[10px] text-slate-400 truncate">${escapeHTML(c.bookTitle)}</p>
+          </div>
+        </button>
+      `).join('');
+      menu.classList.remove('hidden');
+
+      menu.querySelectorAll('[data-pick-char]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const before = val.slice(0, pos).replace(/@[A-Za-zÀ-ỹ0-9_.\- ]*$/, `@${btn.dataset.pickChar} `);
+          const after = val.slice(pos);
+          input.value = before + after;
+          input.focus();
+          hideMentionMenu();
+        });
+      });
+    }
+
+    function hideMentionMenu() {
+      document.getElementById('mentionMenu').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 9. KHỞI TẠO SỰ KIỆN
+    // =========================================================================
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+      localStorage.setItem(STORAGE_KEYS.theme, dark ? 'dark' : 'light');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Khởi tạo giao diện sáng/tối
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+      applyTheme(savedTheme === 'dark');
+
+      buildPosts();
+      renderStories();
+      renderCurrentView();
+      updateAiStatusUI();
+
+      // Sự kiện thanh điều hướng
+      document.getElementById('brandBtn').addEventListener('click', () => {
+        state.tab = 'feed'; state.genre = 'all'; state.charFilter = null; state.search = '';
+        document.getElementById('searchInput').value = '';
+        renderCurrentView();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.tab = btn.dataset.tab; renderCurrentView(); });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        state.tab = 'feed';
+        renderCurrentView();
+      });
+
+      document.getElementById('clearFilterBtn').addEventListener('click', () => {
+        state.charFilter = null; state.search = '';
+        document.getElementById('searchInput').value = '';
+        renderCurrentView();
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      document.getElementById('shuffleBtn').addEventListener('click', shufflePosts);
+
+      // Tạo bài đăng mới bằng AI
+      document.getElementById('newAiPostBtn').addEventListener('click', async () => {
+        showToast('✨ Nhân vật đang soạn bài mới...');
+        try {
+          await callAiForNewPost();
+        } catch (err) {
+          showToast(err.message === 'NO_KEY' ? 'Hãy dán Gemini API key ở nút ⚙️ AI trước nhé!' : `Lỗi AI: ${err.message}`);
+        }
+      });
+
+      // Tự động đăng định kỳ
+      document.getElementById('autoPostToggle').addEventListener('change', (e) => {
+        if (e.target.checked) {
+          showToast('⏱️ Đã bật tự động đăng bài mới mỗi 2 phút (khi có API key)');
+          state.autoPostTimer = setInterval(() => {
+            if (getSavedGeminiKey()) callAiForNewPost().catch(() => {});
+          }, 120000);
+        } else {
+          clearInterval(state.autoPostTimer);
+          showToast('Đã tắt tự động đăng định kỳ');
+        }
+      });
+
+      // Người dùng tự đăng bài
+      document.getElementById('publishUserPostBtn').addEventListener('click', async () => {
+        const input = document.getElementById('userPostInput');
+        const text = input.value.trim();
+        if (!text) return;
+        const bookId = document.getElementById('userPostBookSelect').value || null;
+        input.value = '';
+
+        const post = {
+          id: 'user-' + Date.now(),
+          type: 'user',
+          bookId,
+          authorName: 'Bạn',
+          authorEmoji: '😊',
+          mood: bookId ? `vừa chia sẻ về "${getBookById(bookId)?.title || ''}"` : 'vừa đăng một cảm nhận mới',
+          body: text,
+          createdAt: Date.now()
+        };
+        state.userPosts.unshift(post);
+        saveJSON(STORAGE_KEYS.userPosts, state.userPosts);
+        buildPosts();
+        renderCurrentView();
+        showToast('🚀 Đã đăng bài! Đang gọi nhân vật vào bình luận...');
+        await triggerAiCommentReplies(post, text);
+      });
+
+      // Modal Cài đặt AI
+      const aiModal = document.getElementById('aiSettingsModal');
+      document.getElementById('openAiSettingsBtn').addEventListener('click', () => {
+        document.getElementById('geminiKeyInput').value = getSavedGeminiKey();
+        updateAiStatusUI();
+        aiModal.classList.remove('hidden');
+      });
+      document.getElementById('closeAiSettingsBtn').addEventListener('click', () => aiModal.classList.add('hidden'));
+      document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
+        const key = document.getElementById('geminiKeyInput').value.trim();
+        if (key) localStorage.setItem(STORAGE_KEYS.key, key);
+        else localStorage.removeItem(STORAGE_KEYS.key);
+        updateAiStatusUI();
+        aiModal.classList.add('hidden');
+        showToast(key ? '✅ Đã lưu Gemini API key!' : 'Đã xóa API key');
+      });
+      document.getElementById('clearGeminiKeyBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.key);
+        document.getElementById('geminiKeyInput').value = '';
+        updateAiStatusUI();
+        showToast('Đã xóa API key');
+      });
+
+      // Modal Thêm sách mới
+      const addBookModal = document.getElementById('addBookModal');
+      document.getElementById('openAddBookModalBtn').addEventListener('click', () => addBookModal.classList.remove('hidden'));
+      document.getElementById('closeAddBookModalBtn').addEventListener('click', () => addBookModal.classList.add('hidden'));
+      document.getElementById('cancelAddBookBtn').addEventListener('click', () => addBookModal.classList.add('hidden'));
+      document.getElementById('addBookForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newBookTitle').value.trim();
+        const author = document.getElementById('newBookAuthor').value.trim();
+        const genre = document.getElementById('newBookGenre').value;
+        const summary = document.getElementById('newBookSummary').value.trim() || `Cuốn sách của ${author}.`;
+        const notes = document.getElementById('newBookNotes').value.trim();
+        const fileInput = document.getElementById('newBookFile');
+
+        const id = 'custom-' + Date.now();
+        const newBook = {
+          id, title, author, genre, rating: 4.5,
+          mood: 'vừa gia nhập tủ sách halinvasach',
+          summary, detail: notes || summary, remember: summary,
+          color: '#f43f5e',
+          characters: [{ id: `ch-${id}`, name: 'Trang Sách Mới', emoji: '📘', role: 'Người kể chuyện vui của cuốn sách mới thêm.' }]
+        };
+        state.customBooks.push(newBook);
+        saveJSON(STORAGE_KEYS.customBooks, state.customBooks);
+
+        if (notes || fileInput.files?.[0]) {
+          state.bookDocs[id] = { files: fileInput.files?.[0] ? [fileInput.files[0].name] : [], notes };
+          saveJSON(STORAGE_KEYS.bookDocs, state.bookDocs);
+        }
+
+        e.target.reset();
+        addBookModal.classList.add('hidden');
+        buildPosts();
+        renderCurrentView();
+        showToast(`📚 Đã thêm "${title}" vào tủ sách!`);
+      });
+
+      // Đóng modal khi bấm ra ngoài
+      [aiModal, addBookModal, document.getElementById('bookModal'), document.getElementById('storyModal')].forEach(m => {
+        m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); });
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.mention-input') && !e.target.closest('#mentionMenu')) hideMentionMenu();
+      });
+    });
+  </script>
+</body>
+</html>
